@@ -21,7 +21,7 @@ export default function Quiz({ onResult, result }) {
   return (
     <Section
       title="Python Fundamentals Quiz"
-      subtitle="Automatic grading preview Ãƒâ€šÃ‚Â· Topic: Loops and Functions"
+      subtitle="Automatic grading preview - Topic: Loops and Functions"
     >
       <div className="grid gap-5 xl:grid-cols-[2fr_1fr]">
         <Card>
@@ -86,7 +86,7 @@ export default function Quiz({ onResult, result }) {
         <Card>
           <h3 className="panel-title">Quiz information</h3>
           <p className="muted mt-3">3 multiple-choice questions</p>
-          <p className="muted mt-2">Auto-graded Ãƒâ€šÃ‚Â· Topic tags Ãƒâ€šÃ‚Â· XP award</p>
+          <p className="muted mt-2">Auto-graded - Topic tags - XP award</p>
         </Card>
       </div>
     </Section>

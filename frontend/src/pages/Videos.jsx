@@ -25,7 +25,7 @@ export default function Videos() {
               <PlayCircle className="mx-auto mb-3 text-white" size={76} />
               <p className="font-bold">Recorded lesson preview</p>
               <p className="mt-2 text-xs text-[#a7b8d8]">
-                {VIDEOS[active][2]} Ãƒâ€šÃ‚Â· Sample video metadata
+                {VIDEOS[active][2]} - Sample video metadata
               </p>
             </div>
           </div>
@@ -48,7 +48,7 @@ export default function Videos() {
               >
                 <b>{v[0]}</b>
                 <p className="muted mt-1">
-                  {v[1]} Ãƒâ€šÃ‚Â· {v[2]}
+                  {v[1]} - {v[2]}
                 </p>
               </button>
             ))}

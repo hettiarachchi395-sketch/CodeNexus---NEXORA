@@ -1,20 +1,24 @@
 import React, { useState, useEffect } from "react";
-import { Link, Navigate, useNavigate, useParams, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import * as Icons from "lucide-react";
-import { useLeaderboardCourses, useCourseLeaderboard, submitDemoResult } from "../leaderboardApi.js";
-import { Card, Notice, Section } from "../components/ui.jsx";
-import CourseCards from "../components/CourseCards.jsx";
-import { COURSES } from "../data/courses.js";
-import { ASSIGNMENTS, QUIZ, DEFAULT_CODES, VIDEOS, INITIAL_ORDERS } from "../data/appData.js";
-const { ArrowRight, AlertTriangle, Bell, BookOpen, Brain, CalendarDays, Camera, CameraOff, CheckCircle, CheckCircle2, ChevronRight, ClipboardList, Code2, Download, ExternalLink, FileText, Filter, GraduationCap, Hand, Home, LogIn, LogOut, MapPin, Menu, Mic, MicOff, Monitor, Package, Play, PlayCircle, Plus, RotateCcw, Search, Send, Shapes, ShoppingBag, ShoppingCart, ShieldCheck, Sparkles, Star, Trash2, Trophy, Upload, User, UserPlus, Video, X, Clock } = Icons;
-const money = (n) => "LKR " + Number(n).toLocaleString("en-LK");
+import { Card, Section } from "../components/ui.jsx";
+import { getHomeCourses } from "../courseHardwareApi.js";
 
+const { ArrowRight, Sparkles, Star, Trophy, Video } = Icons;
 
 export default function GuestHome() {
+  const [featured, setFeatured] = useState([]);
+
+  useEffect(() => {
+    getHomeCourses()
+      .then((data) => setFeatured(data || []))
+      .catch((err) => console.error("Failed to load home courses:", err));
+  }, []);
+
   return (
     <Section
       title="The future of STEM starts here."
-      subtitle="Learn. Build. Experiment. Inspire. Ãƒâ€šÃ‚Â· Interactive STEM & Robotics education"
+      subtitle="Learn. Build. Experiment. Inspire. · Interactive STEM & Robotics education"
     >
       <div className="grid min-h-[340px] overflow-hidden rounded-[28px] bg-[#435ed5] p-7 text-white lg:grid-cols-[1fr_.82fr] lg:p-10">
         <div className="flex flex-col justify-between gap-7">
@@ -41,10 +45,11 @@ export default function GuestHome() {
             alt="Robotics learning"
           />
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#142655]/75 px-5 py-4 text-center text-xs font-bold tracking-wide">
-            ARDUINO Ãƒâ€šÃ‚Â· PYTHON Ãƒâ€šÃ‚Â· ROBOTICS
+            ARDUINO · PYTHON · ROBOTICS
           </div>
         </div>
       </div>
+
       <div className="grid gap-5 pt-6 md:grid-cols-3">
         {[
           [Sparkles, "Interactive learning", "Hands-on STEM for curious minds"],
@@ -58,6 +63,42 @@ export default function GuestHome() {
           </Card>
         ))}
       </div>
+
+      {featured.length > 0 && (
+        <div className="pt-8">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-xl font-bold">Top Rated Courses</h3>
+            <Link className="text-sm font-semibold text-nblue" to="/catalogue">
+              View all →
+            </Link>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {featured.map((c) => (
+              <Card key={c.id} className="flex flex-col justify-between">
+                <div>
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="rounded-full bg-[#eef2ff] px-3 py-1 text-xs font-semibold text-[#435ed5]">
+                      {c.category || "STEM"}
+                    </span>
+                    <span className="flex items-center gap-1 text-sm font-bold text-amber-500">
+                      <Star size={14} fill="currentColor" />
+                      {Number(c.averageRating || 0).toFixed(1)}
+                    </span>
+                  </div>
+                  <h4 className="font-bold">{c.name}</h4>
+                  <p className="muted mt-1 line-clamp-2 text-sm">
+                    {c.description}
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center justify-between text-xs text-[#64748b]">
+                  <span>{c.moduleCount || 0} modules · {c.skillLevel}</span>
+                  <span className="font-semibold text-emerald-600">Free</span>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </Section>
   );
 }

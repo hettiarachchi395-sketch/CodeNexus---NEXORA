@@ -31,7 +31,7 @@ export default function AssignmentDetail({ submissions, setSubmissions }) {
     nav("/student/assignments/confirmation/" + id);
   };
   return (
-    <Section title={a.title} subtitle={a.course + " Ãƒâ€šÃ‚Â· Due " + a.due}>
+    <Section title={a.title} subtitle={a.course + " - Due " + a.due}>
       <div className="grid gap-5 xl:grid-cols-[2fr_1fr]">
         <Card>
           <h3 className="panel-title">Assignment requirements</h3>

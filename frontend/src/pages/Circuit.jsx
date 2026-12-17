@@ -139,7 +139,7 @@ export default function Circuit() {
             <div className="rounded-xl bg-emerald-50 p-4 text-emerald-800">
               <CheckCircle2 className="mb-3" />
               Circuit Working ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“
-              <p className="mt-2 text-sm">LED blinking Ãƒâ€šÃ‚Â· Demo 5 V setup.</p>
+              <p className="mt-2 text-sm">LED blinking - Demo 5 V setup.</p>
             </div>
           ) : status === "error" ? (
             <div className="rounded-xl bg-rose-50 p-4 text-rose-800">

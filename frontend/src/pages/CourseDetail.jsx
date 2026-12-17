@@ -1,87 +1,161 @@
 import React, { useState, useEffect } from "react";
-import { Link, Navigate, useNavigate, useParams, useLocation } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import * as Icons from "lucide-react";
-import { useLeaderboardCourses, useCourseLeaderboard, submitDemoResult } from "../leaderboardApi.js";
 import { Card, Notice, Section } from "../components/ui.jsx";
-import CourseCards from "../components/CourseCards.jsx";
-import { COURSES } from "../data/courses.js";
-import { ASSIGNMENTS, QUIZ, DEFAULT_CODES, VIDEOS, INITIAL_ORDERS } from "../data/appData.js";
-const { ArrowRight, AlertTriangle, Bell, BookOpen, Brain, CalendarDays, Camera, CameraOff, CheckCircle, CheckCircle2, ChevronRight, ClipboardList, Code2, Download, ExternalLink, FileText, Filter, GraduationCap, Hand, Home, LogIn, LogOut, MapPin, Menu, Mic, MicOff, Monitor, Package, Play, PlayCircle, Plus, RotateCcw, Search, Send, Shapes, ShoppingBag, ShoppingCart, ShieldCheck, Sparkles, Star, Trash2, Trophy, Upload, User, UserPlus, Video, X, Clock } = Icons;
+import {
+  getCourseById,
+  getKitByCourseId,
+  getCourseReviews,
+  getStudentEnrollments,
+  enrollFreeCourse,
+  markCourseCompleted,
+} from "../courseHardwareApi.js";
+
+const { ArrowRight, CheckCircle2, Star } = Icons;
 const money = (n) => "LKR " + Number(n).toLocaleString("en-LK");
 
+export default function CourseDetail() {
+  const { id } = useParams();
+  const [course, setCourse] = useState(null);
+  const [kit, setKit] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [enrollment, setEnrollment] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [msg, setMsg] = useState("");
 
-export default function CourseDetail({ reviews, setReviews }) {
-  let { id } = useParams(),
-    c = COURSES.find((x) => x.id === id),
-    nav = useNavigate();
-  if (!c) return <Navigate to="/student/courses" />;
+  // Demo student ID (connects cleanly until full JWT auth module is merged)
+  const auth = JSON.parse(localStorage.getItem("nexora-demo-auth") || "null");
+  const studentId = auth?.email || auth?.id || "student-demo-1";
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([
+      getCourseById(id),
+      getKitByCourseId(id).catch(() => null),
+      getCourseReviews(id).catch(() => []),
+      getStudentEnrollments(studentId).catch(() => []),
+    ])
+      .then(([cData, kData, rData, eList]) => {
+        setCourse(cData);
+        setKit(kData);
+        setReviews(rData || []);
+        const found = (eList || []).find((e) => e.courseId === id);
+        setEnrollment(found || null);
+      })
+      .catch((err) => console.error("Error loading course detail:", err))
+      .finally(() => setLoading(false));
+  }, [id, studentId]);
+
+  const handleEnroll = async () => {
+    try {
+      const saved = await enrollFreeCourse(id, studentId);
+      setEnrollment(saved);
+      setMsg("Successfully enrolled for free!");
+    } catch (e) {
+      setMsg("Error: " + e.message);
+    }
+  };
+
+  const handleComplete = async () => {
+    try {
+      const saved = await markCourseCompleted(id, studentId);
+      setEnrollment(saved);
+      setMsg("Course marked 100% complete! Review is now unlocked.");
+    } catch (e) {
+      setMsg("Error: " + e.message);
+    }
+  };
+
+  if (loading) return <p className="muted p-8">Loading course...</p>;
+  if (!course) return <p className="muted p-8">Course not found.</p>;
+
+  const progress = enrollment?.progressPercent || 0;
+  const completed = Boolean(enrollment?.completed);
+
   return (
     <Section
-      title={c.name}
-      subtitle={`${c.modules} modules Ãƒâ€šÃ‚Â· ${c.level} Ãƒâ€šÃ‚Â· Instructor: Ms. Nethmi`}
+      title={course.name}
+      subtitle={`${course.moduleCount || 0} modules · ${course.skillLevel} · Instructor: ${course.instructorName || "NEXORA Team"}`}
       action={
         <Link className="btn-light" to="/student/courses">
           All courses
         </Link>
       }
     >
+      {msg && <Notice>{msg}</Notice>}
+
       <div className="grid gap-5 xl:grid-cols-[2fr_1fr]">
         <Card>
-          <img
-            className="mb-5 h-52 w-full rounded-xl object-cover"
-            src={c.image}
-            alt={c.name}
-          />
-          <h3 className="panel-title">Course curriculum</h3>
-          <p className="muted mt-2">{c.description}</p>
+          <div className="mb-4 flex items-center gap-2 text-amber-500 font-bold">
+            <Star size={18} fill="currentColor" />
+            <span>{Number(course.averageRating || 0).toFixed(1)}</span>
+            <span className="text-sm font-normal text-[#64748b]">
+              ({course.reviewCount || 0} reviews)
+            </span>
+          </div>
+
+          <h3 className="panel-title">Course overview</h3>
+          <p className="muted mt-2">{course.description}</p>
+
           <div className="my-5 progress">
-            <div style={{ width: c.completion + "%" }} />
+            <div style={{ width: progress + "%" }} />
           </div>
-          <p className="text-sm font-semibold">{c.completion}% complete</p>
-          <div className="mt-5 space-y-3">
-            {c.topics.map((x, i) => (
-              <div
-                key={x}
-                className="flex items-center justify-between rounded-xl bg-[#f3f6ff] p-4"
-              >
-                <span>
-                  Module {i + 1}: {x}
-                </span>
-                {i < c.completion / 25 ? (
-                  <CheckCircle2 size={17} className="text-emerald-600" />
-                ) : (
-                  <Clock size={17} className="text-[#98a6bf]" />
-                )}
-              </div>
-            ))}
-          </div>
+          <p className="text-sm font-semibold">{progress}% complete</p>
+
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link className="btn" to="/student/learning">
-              Continue learning
-            </Link>
-            {c.completion === 100 ? (
-              <Link className="btn-light" to={"/student/review/" + c.id}>
-                Rate & review
-              </Link>
+            {!enrollment ? (
+              <button className="btn" onClick={handleEnroll}>
+                Enroll Free
+              </button>
             ) : (
-              <span className="muted self-center">
-                Rating unlocks at 100% completion.
-              </span>
+              <>
+                <Link className="btn" to="/student/learning">
+                  Continue learning
+                </Link>
+                {!completed ? (
+                  <button className="btn-light" onClick={handleComplete}>
+                    <CheckCircle2 size={16} /> Mark 100% Complete
+                  </button>
+                ) : (
+                  <Link className="btn-light" to={"/student/review/" + course.id}>
+                    Rate & review
+                  </Link>
+                )}
+              </>
             )}
           </div>
+
+          {reviews.length > 0 && (
+            <div className="mt-7 border-t pt-5">
+              <h4 className="mb-3 font-bold">Student Reviews</h4>
+              <div className="space-y-3">
+                {reviews.map((r) => (
+                  <div key={r.id} className="rounded-xl bg-[#f3f6ff] p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold">{r.studentName || "Student"}</span>
+                      <span className="flex items-center gap-1 text-sm font-bold text-amber-500">
+                        <Star size={13} fill="currentColor" /> {r.rating}/5
+                      </span>
+                    </div>
+                    <p className="muted mt-1 text-sm">{r.comment}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </Card>
+
         <Card>
           <h3 className="panel-title">Hardware requirements</h3>
-          {c.kit ? (
+          {kit ? (
             <>
-              <p className="mt-4 font-bold text-[#455b9b]">{c.kit}</p>
-              <p className="muted my-3">
-                Course-matched educational kit for practical activities.
+              <p className="mt-4 font-bold text-[#455b9b]">{kit.name}</p>
+              <p className="muted my-3 text-sm">{kit.componentsSummary}</p>
+              <p className="mb-1 font-bold text-emerald-700">{money(kit.price)}</p>
+              <p className="mb-5 text-xs text-[#64748b]">
+                In stock: {kit.stockQuantity} · Sold by LiveZen Hardware Shop
               </p>
-              <p className="mb-5 font-bold text-emerald-700">
-                {money(c.price)}
-              </p>
-              <Link className="btn w-full" to={"/student/checkout/" + c.id}>
+              <Link className="btn w-full" to={"/student/checkout/" + course.id}>
                 Order hardware kit <ArrowRight size={16} />
               </Link>
             </>
@@ -91,10 +165,7 @@ export default function CourseDetail({ reviews, setReviews }) {
             </p>
           )}
           <div className="mt-7 space-y-2">
-            <Link
-              to={"/student/leaderboards/" + c.id}
-              className="btn-light w-full"
-            >
+            <Link to={"/student/leaderboards/" + course.id} className="btn-light w-full">
               View course XP leaderboard
             </Link>
             <Link to="/student/quiz" className="btn-light w-full">
@@ -103,11 +174,6 @@ export default function CourseDetail({ reviews, setReviews }) {
           </div>
         </Card>
       </div>
-      {reviews[c.id] && (
-        <Notice>
-          Your review: {reviews[c.id].stars} stars Ãƒâ€šÃ‚Â· {reviews[c.id].text}
-        </Notice>
-      )}
     </Section>
   );
 }

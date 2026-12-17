@@ -71,7 +71,7 @@ export const DEFAULT_CODES = {
 };
 
 export const VIDEOS = [
-  ["Arduino Basics Ãƒâ€šÃ‚Â· Getting Started", "Robotics Fundamentals", "18:42"],
+  ["Arduino Basics - Getting Started", "Robotics Fundamentals", "18:42"],
   ["Python Loops Explained", "Python Programming", "24:15"],
   ["Building Your First LED Circuit", "Circuit Design", "32:08"],
   ["Sensors & Ultrasonic Distance", "Robotics Fundamentals", "29:55"],

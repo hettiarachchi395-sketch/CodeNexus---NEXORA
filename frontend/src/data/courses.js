@@ -2,7 +2,7 @@ export const COURSES = [
   {
     id: "robotics",
     name: "Robotics & Arduino",
-    icon: "Ã°Å¸Â¤â€“",
+    icon: "🤖",
     modules: 12,
     level: "Beginner",
     rating: 4.9,
@@ -20,7 +20,7 @@ export const COURSES = [
   {
     id: "python",
     name: "Python Programming",
-    icon: "Ã°Å¸ÂÂ",
+    icon: "🐍",
     modules: 16,
     level: "Beginner",
     rating: 4.8,
@@ -38,7 +38,7 @@ export const COURSES = [
   {
     id: "circuits",
     name: "Circuit Design",
-    icon: "Ã¢Å¡Â¡",
+    icon: "⚡",
     modules: 10,
     level: "Intermediate",
     rating: 4.7,
@@ -56,7 +56,7 @@ export const COURSES = [
   {
     id: "cpp",
     name: "C++ Foundations",
-    icon: "Ã°Å¸â€™Â»",
+    icon: "💻",
     modules: 14,
     level: "Intermediate",
     rating: 4.8,
@@ -71,7 +71,7 @@ export const COURSES = [
   {
     id: "iot",
     name: "Smart IoT & Sensors",
-    icon: "Ã°Å¸â€œÂ¡",
+    icon: "📡",
     modules: 12,
     level: "Advanced",
     rating: 4.9,
@@ -86,7 +86,7 @@ export const COURSES = [
   {
     id: "blockly",
     name: "Creative Blockly",
-    icon: "Ã°Å¸Â§Â©",
+    icon: "🧩",
     modules: 8,
     level: "Beginner",
     rating: 4.8,

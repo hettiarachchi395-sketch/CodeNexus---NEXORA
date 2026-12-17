@@ -16,10 +16,10 @@ export default function Recommendations({ quiz }) {
     <Section title="Skill recommendations">
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <Card>
-          <p className="tag inline-block">Python Ãƒâ€šÃ‚Â· Loops</p>
+          <p className="tag inline-block">Python - Loops</p>
           <h3 className="mt-5 text-2xl font-bold">Loops needs revision</h3>
           <p className="muted mt-2">
-            Your topic score: <b className="text-[#bd7445]">{weak}%</b> Ãƒâ€šÃ‚Â· Below
+            Your topic score: <b className="text-[#bd7445]">{weak}%</b> - Below
             the configured 60% target.
           </p>
           <div className="my-6 rounded-2xl bg-[#eaf0ff] p-6">

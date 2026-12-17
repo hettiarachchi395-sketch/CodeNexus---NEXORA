@@ -23,7 +23,7 @@ export default function Learning() {
               {c.icon} {c.name}
             </h3>
             <p className="muted mt-3">
-              {c.completion}% complete Ãƒâ€šÃ‚Â· {c.modules} modules
+              {c.completion}% complete - {c.modules} modules
             </p>
             <div className="progress mt-4">
               <div style={{ width: c.completion + "%" }} />
