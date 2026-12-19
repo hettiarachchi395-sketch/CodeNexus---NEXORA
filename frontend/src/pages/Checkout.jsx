@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import * as Icons from "lucide-react";
 import { Card, Notice, Section } from "../components/ui.jsx";
 import {
@@ -7,6 +7,7 @@ import {
   getKitByCourseId,
   placeHardwareOrder,
   confirmSandboxCardPayment,
+  getPayHereHash,
 } from "../courseHardwareApi.js";
 
 const { ArrowRight } = Icons;
@@ -28,6 +29,8 @@ export default function Checkout({ setOrders }) {
   const auth = JSON.parse(localStorage.getItem("nexora-demo-auth") || "null");
   const studentId = auth?.email || auth?.id || "student-demo-1";
   const studentName = auth?.name || "Student";
+  const [firstName, ...restName] = studentName.split(" ");
+  const lastName = restName.join(" ") || "User";
 
   useEffect(() => {
     setLoading(true);
@@ -46,11 +49,26 @@ export default function Checkout({ setOrders }) {
   if (loading) return <p className="muted p-8">Loading checkout details...</p>;
   if (!kit) return <Navigate to="/student/store" />;
 
+  const pushOrderLocally = (orderObj) => {
+    if (setOrders) {
+      setOrders((prev) => [
+        ...(Array.isArray(prev) ? prev : []),
+        {
+          id: orderObj.trackingId,
+          course: orderObj.courseId || id,
+          kit: kit.name,
+          status: orderObj.orderStatus || "CONFIRMED",
+          amount: orderObj.totalAmount || kit.price,
+        },
+      ]);
+    }
+  };
+
   const place = async () => {
     setSubmitting(true);
     setErrorMsg("");
     try {
-      let created = await placeHardwareOrder({
+      const created = await placeHardwareOrder({
         studentId,
         studentName,
         kitId: kit.id,
@@ -59,37 +77,77 @@ export default function Checkout({ setOrders }) {
         deliveryAddress: address,
       });
 
-      if (method === "CARD") {
-        created = await confirmSandboxCardPayment(
-          created.trackingId,
-          "SBX-" + Date.now(),
-        );
+      // Cash on Delivery -> direct confirmation
+      if (method !== "CARD") {
+        pushOrderLocally(created);
+        nav("/student/orders?new=" + created.trackingId);
+        return;
       }
 
-      if (setOrders) {
-        setOrders((prev) => [
-          ...(Array.isArray(prev) ? prev : []),
-          {
-            id: created.trackingId,
-            course: created.courseId || id,
-            kit: kit.name,
-            status: created.orderStatus || "Confirmed",
-            amount: created.totalAmount || kit.price,
-          },
-        ]);
+      // Card -> PayHere Sandbox Popup
+      if (!window.payhere) {
+        throw new Error("PayHere SDK failed to load. Check index.html script tag.");
       }
 
-      nav("/student/orders?new=" + created.trackingId);
+      const hashData = await getPayHereHash(created.trackingId);
+
+      window.payhere.onCompleted = async (orderId) => {
+        try {
+          const confirmed = await confirmSandboxCardPayment(
+            orderId,
+            "PAYHERE-SBX-" + Date.now(),
+          );
+          pushOrderLocally(confirmed);
+          nav("/student/orders?new=" + orderId);
+        } catch (err) {
+          setErrorMsg("Payment succeeded, but order update failed: " + err.message);
+          setSubmitting(false);
+        }
+      };
+
+      window.payhere.onDismissed = () => {
+        setErrorMsg("Payment popup closed before completing payment.");
+        setStep(false);
+        setSubmitting(false);
+      };
+
+      window.payhere.onError = (error) => {
+        setErrorMsg("PayHere error: " + error);
+        setStep(false);
+        setSubmitting(false);
+      };
+
+      const payment = {
+        sandbox: true,
+        merchant_id: hashData.merchantId,
+        return_url: "http://localhost:5173/student/orders?new=" + created.trackingId,
+        cancel_url: "http://localhost:5173/student/checkout/" + id,
+        notify_url: "http://localhost:8080/api/payments/payhere/notify",
+        order_id: hashData.orderId,
+        items: kit.name,
+        amount: hashData.amount,
+        currency: hashData.currency,
+        hash: hashData.hash,
+        first_name: firstName || "Student",
+        last_name: lastName,
+        email: auth?.email || "student@nexora.lk",
+        phone: "0771234567",
+        address: address,
+        city: "Colombo",
+        country: "Sri Lanka",
+      };
+
+      setStep(false);
+      window.payhere.startPayment(payment);
     } catch (err) {
       setErrorMsg(err.message || "Failed to place hardware order.");
       setStep(false);
-    } finally {
       setSubmitting(false);
     }
   };
 
   const paymentOptions = [
-    { value: "CARD", label: "Card (Sandbox payment)" },
+    { value: "CARD", label: "Card (PayHere Sandbox)" },
     { value: "COD", label: "Cash on delivery" },
   ];
 
@@ -99,7 +157,7 @@ export default function Checkout({ setOrders }) {
   return (
     <Section
       title="Hardware kit checkout"
-      subtitle="LiveZen Hardware Shop fulfillment - Card & Cash on delivery"
+      subtitle="LiveZen Hardware Shop fulfillment - PayHere Sandbox & Cash on delivery"
     >
       {errorMsg && <Notice>{errorMsg}</Notice>}
 
@@ -151,7 +209,7 @@ export default function Checkout({ setOrders }) {
             {money(kit.price)}
           </p>
           <Notice>
-            Sandbox card mode is enabled for testing. No real card details are charged.
+            PayHere Sandbox mode is active. Use PayHere test card numbers; no real money is charged.
           </Notice>
         </Card>
       </div>
@@ -178,7 +236,7 @@ export default function Checkout({ setOrders }) {
                 disabled={submitting}
                 onClick={place}
               >
-                {submitting ? "Processing..." : "Place order"}
+                {submitting ? "Opening..." : method === "CARD" ? "Pay with PayHere" : "Place order"}
               </button>
             </div>
           </Card>

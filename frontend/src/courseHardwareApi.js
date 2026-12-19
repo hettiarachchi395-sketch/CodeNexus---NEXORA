@@ -74,3 +74,9 @@ export const updateOrderFulfillmentStatus = (trackingId, { newStatus, fulfillmen
     method: "PATCH",
     body: JSON.stringify({ newStatus, fulfillmentHandler, remarks }),
   });
+
+export const getPayHereHash = (orderId) =>
+  request("/payments/payhere/hash", {
+    method: "POST",
+    body: JSON.stringify({ orderId }),
+  });
