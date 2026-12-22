@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { LogOut, Menu, Sparkles, X } from "lucide-react";
 import { guestNavigation, studentNavigation } from "../app/navigation.js";
 
-export default function Layout({ children, student, onLogout }) {
+export default function Layout({ children, student, onLogout, links: customLinks, accountLabel }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
 
@@ -11,7 +11,7 @@ export default function Layout({ children, student, onLogout }) {
     setOpen(false);
   }, [location.pathname]);
 
-  const links = student ? studentNavigation : guestNavigation;
+  const links = customLinks ?? (student ? studentNavigation : guestNavigation);
 
   return (
     <div className="min-h-screen bg-[#edf2ff] md:flex">
@@ -82,10 +82,10 @@ export default function Layout({ children, student, onLogout }) {
           <span className="text-xs font-bold text-[#657bcc]" />
           <div className="flex items-center gap-3">
             <span className="hidden rounded-2xl bg-white px-5 py-3 text-xs font-bold text-[#425487] sm:inline">
-              {student ? "Student account" : "Guest demo account"}
+              {accountLabel ?? (student ? "Student account" : "Guest demo account")}
             </span>
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#7374ed] font-bold text-white">
-              {student ? "S" : "G"}
+              {accountLabel?.[0] ?? (student ? "S" : "G")}
             </span>
           </div>
         </header>

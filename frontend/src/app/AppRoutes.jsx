@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import InstructorArea from "../assessment/InstructorArea.jsx";
 
 export default function AppRoutes({
   pages,
@@ -113,6 +114,7 @@ export default function AppRoutes({
         element={wrapStudent(<pages.Notifications />)}
       />
 
+      <Route path="/instructor/*" element={<InstructorArea />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
