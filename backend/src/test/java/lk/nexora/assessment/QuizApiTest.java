@@ -217,16 +217,12 @@ class QuizApiTest {
         mvc.perform(get(studentPath)).andExpect(status().isNotFound());
 
         asInstructor(post(path(created) + "/publish")).andExpect(status().isOk());
-        String body = mvc.perform(get(studentPath))
+        // Before the student starts, there are no questions at all. AttemptApiTest checks the attempt itself.
+        mvc.perform(get(studentPath))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.questions[0].options.length()").value(4))
-                .andExpect(content().string(not(containsString("correct"))))
-                .andReturn().getResponse().getContentAsString();
-
-        // The exact field list. If someone adds a field, they must think about it here.
-        Set<String> fields = new TreeSet<>();
-        json.readTree(body).get("questions").get(0).fieldNames().forEachRemaining(fields::add);
-        org.junit.jupiter.api.Assertions.assertEquals(Set.of("id", "text", "topic", "marks", "options"), fields);
+                .andExpect(jsonPath("$.questionCount").value(1))
+                .andExpect(jsonPath("$.questions").doesNotExist())
+                .andExpect(content().string(not(containsString("correct"))));
     }
 
     @Test

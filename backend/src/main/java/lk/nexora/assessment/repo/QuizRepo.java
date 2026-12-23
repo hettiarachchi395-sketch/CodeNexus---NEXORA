@@ -13,4 +13,6 @@ public interface QuizRepo extends JpaRepository<Quiz, Long> {
     Optional<Quiz> findByIdAndInstructorId(Long id, Long instructorId);
 
     Optional<Quiz> findByIdAndStatus(Long id, QuizStatus status);
+
+    List<Quiz> findByStatusOrderByDeadlineAsc(QuizStatus status);
 }

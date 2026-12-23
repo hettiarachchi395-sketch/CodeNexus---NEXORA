@@ -12,3 +12,5 @@ spring:
       mode: never
 server:
   port: 8080
+assessment:
+  weak-topic-percent: 50 # a topic score below this is a weak topic
