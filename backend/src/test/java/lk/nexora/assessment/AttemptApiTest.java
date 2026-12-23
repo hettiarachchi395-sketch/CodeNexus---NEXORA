@@ -212,6 +212,46 @@ class AttemptApiTest {
         assertTrue(awards.existsByAttemptId("assessment-" + attempt(quiz).id));
     }
 
+    /**
+     * We hold the attempt row, so both list requests see an expired, unfinished attempt and then wait for it.
+     * Only the first may mark it. The second must see it is done and keep the XP.
+     */
+    @Test
+    void twoListRequestsAtOnceMarkAnExpiredAttemptOnce() throws Exception {
+        long quiz = publishQuiz(10);
+        save(quiz, questionIds(start(quiz)).get(0), 1, false);
+        expire(quiz);
+        long awardsBefore = awards.count();
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<String>> lists = transaction.execute(status -> {
+                attempts.findForUpdate(quiz, STUDENT_ID).orElseThrow();
+                List<Future<String>> requests = List.of(pool.submit(this::list), pool.submit(this::list));
+                sleep(1000);
+                requests.forEach(r -> assertFalse(r.isDone(), "Both lists should be waiting for the attempt"));
+                return requests;
+            });
+
+            for (Future<String> response : lists) {
+                JsonNode rows = json.readTree(response.get(10, TimeUnit.SECONDS));
+                JsonNode row = null;
+                for (JsonNode candidate : rows) {
+                    if (candidate.get("id").asLong() == quiz) {
+                        row = candidate;
+                    }
+                }
+                assertNotNull(row);
+                assertEquals("SUBMITTED", row.get("state").asText());
+                assertEquals(10, row.get("earnedMarks").asInt());
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        assertEquals(awardsBefore + 1, awards.count());
+        assertEquals(10, attempt(quiz).xpAwarded);
+    }
+
     // ---- Submit and results ----
 
     @Test
@@ -357,6 +397,12 @@ class AttemptApiTest {
         body.put("markedForReview", review);
         return mvc.perform(put(attemptPath(quiz) + "/answers/" + question)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)));
+    }
+
+    private String list() throws Exception {
+        return mvc.perform(get(STUDENT))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
     }
 
     private String submit(long quiz) throws Exception {
