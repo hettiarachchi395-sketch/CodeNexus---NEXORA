@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Check, Play } from "lucide-react";
 import { usePersist } from "../app/storage.js";
 import { Card, Section } from "../components/ui.jsx";
 import CodeEditor from "../components/code/CodeEditor.jsx";
 import OutputPanel from "../components/code/OutputPanel.jsx";
 import TaskPanel from "../components/code/TaskPanel.jsx";
+import { BLOCKLY_EXAMPLE } from "../data/blocklySetup.js";
 import { CODE_TASKS, PYTHON_EXAMPLE } from "../data/codeTasks.js";
 import { loadPython, runPython } from "../lib/pythonRunner.js";
+
+// Blockly is big, so it is downloaded only when the Blockly tab is opened.
+const BlocklyEditor = lazy(() => import("../components/code/BlocklyEditor.jsx"));
 
 const LANGUAGES = ["Python", "C++", "Blockly"];
 
@@ -21,6 +25,9 @@ const tidy = (text) =>
 export default function CodeStudio() {
   const [lang, setLang] = useState("Python");
   const [code, setCode] = usePersist("nexora-code-python", PYTHON_EXAMPLE);
+  const [blocks, setBlocks] = usePersist("nexora-code-blocks", BLOCKLY_EXAMPLE);
+  const [blockCode, setBlockCode] = useState(""); // Python made from the blocks.
+  const [blocksVersion, setBlocksVersion] = useState(0);
   const [input, setInput] = usePersist("nexora-code-input", "");
   const [done, setDone] = usePersist("nexora-code-done", {});
   const [taskId, setTaskId] = usePersist("nexora-code-task", CODE_TASKS[0].id);
@@ -31,6 +38,9 @@ export default function CodeStudio() {
 
   const task = CODE_TASKS.find((t) => t.id === taskId) || CODE_TASKS[0];
   const busy = status !== "";
+  const isBlockly = lang === "Blockly";
+  // Run and Check task use this, so both tabs work the same way.
+  const program = isBlockly ? blockCode : code;
 
   // Start loading Python early, so the first Run is faster.
   useEffect(() => {
@@ -46,6 +56,31 @@ export default function CodeStudio() {
   const replaceCode = (value) => {
     changeCode(value);
     setResult(null);
+  };
+
+  const changeBlocks = (nextBlocks, python, byStudent) => {
+    setBlocks(nextBlocks);
+    setBlockCode(python);
+    if (!byStudent) return;
+    setEdited(true);
+    if (python !== blockCode) setCheck(null); // Only moving a block keeps the message.
+  };
+
+  // A new version number makes the block editor start again with these blocks.
+  const replaceBlocks = (nextBlocks) => {
+    setBlocks(nextBlocks);
+    setBlocksVersion((version) => version + 1);
+    setEdited(true);
+    setCheck(null);
+    setResult(null);
+  };
+
+  const changeLanguage = (name) => {
+    if (name === lang) return;
+    setLang(name);
+    setEdited(false);
+    setResult(null);
+    setCheck(null);
   };
 
   // Shows the right status while the work happens, and any loading error after it.
@@ -65,13 +100,13 @@ export default function CodeStudio() {
 
   const run = () =>
     withPython(async () => {
-      setResult(await runPython(code, { input }));
+      setResult(await runPython(program, { input }));
     });
 
   const checkTask = () =>
     withPython(async () => {
       for (const test of task.tests) {
-        const answer = await runPython(code, { input: test.input, hidePrompts: true });
+        const answer = await runPython(program, { input: test.input, hidePrompts: true });
         setResult(answer);
         const when = test.input ? ` when the input is ${test.input}` : "";
 
@@ -94,7 +129,8 @@ export default function CodeStudio() {
         <button
           key={name}
           aria-pressed={lang === name}
-          onClick={() => setLang(name)}
+          onClick={() => changeLanguage(name)}
+          disabled={busy}
           className={
             "rounded-xl px-4 py-2.5 font-semibold " +
             (lang === name ? "bg-white text-[#3e5bde]" : "text-[#5b6e96]")
@@ -108,19 +144,25 @@ export default function CodeStudio() {
 
   return (
     <Section title="Code studio" subtitle="Write code, run it and check your answer." action={tabs}>
-      {lang !== "Python" ? (
+      {lang === "C++" ? (
         <Card className="py-16 text-center">
           <h2 className="panel-title">Coming soon</h2>
-          <p className="muted mt-2">{lang} is not ready yet. You can use Python now.</p>
+          <p className="muted mt-2">{lang} is not ready yet. You can use Python or Blockly now.</p>
         </Card>
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
           <Card className="min-w-0 overflow-hidden !p-0">
             <div className="flex items-center justify-between px-5 py-4">
-              <h2 className="font-bold text-[#263970]">main.py</h2>
+              <h2 className="font-bold text-[#263970]">{isBlockly ? "Blocks" : "main.py"}</h2>
               {edited && <span className="muted">Saved</span>}
             </div>
-            <CodeEditor value={code} onChange={changeCode} readOnly={busy} />
+            {isBlockly ? (
+              <Suspense fallback={<p className="muted h-[440px] px-5">Loading blocks...</p>}>
+                <BlocklyEditor key={blocksVersion} savedBlocks={blocks} onChange={changeBlocks} readOnly={busy} />
+              </Suspense>
+            ) : (
+              <CodeEditor value={code} onChange={changeCode} readOnly={busy} />
+            )}
             <div className="flex flex-wrap gap-2 p-5">
               <button className="btn" onClick={run} disabled={busy}>
                 <Play size={17} /> Run
@@ -128,10 +170,10 @@ export default function CodeStudio() {
               <button className="btn-light" onClick={checkTask} disabled={busy}>
                 <Check size={17} /> Check task
               </button>
-              <button className="btn-light" onClick={() => replaceCode(PYTHON_EXAMPLE)} disabled={busy}>
+              <button className="btn-light" onClick={() => (isBlockly ? replaceBlocks(BLOCKLY_EXAMPLE) : replaceCode(PYTHON_EXAMPLE))} disabled={busy}>
                 Load example
               </button>
-              <button className="btn-light" onClick={() => replaceCode("")} disabled={busy}>
+              <button className="btn-light" onClick={() => (isBlockly ? replaceBlocks({}) : replaceCode(""))} disabled={busy}>
                 Clear
               </button>
             </div>
@@ -162,6 +204,16 @@ export default function CodeStudio() {
                 </label>
               </details>
             </Card>
+            {isBlockly && (
+              <Card>
+                <details>
+                  <summary className="cursor-pointer font-semibold text-[#263970]">Show the Python code</summary>
+                  <pre className="mono mt-3 overflow-auto rounded-xl bg-[#17233f] p-4 text-sm leading-6 text-[#e4ebff]">
+                    {blockCode || "# Add some blocks to see Python code."}
+                  </pre>
+                </details>
+              </Card>
+            )}
           </div>
         </div>
       )}

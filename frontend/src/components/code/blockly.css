@@ -1,0 +1,27 @@
+/* Styles only for the Blockly tab. */
+.blockly-host {
+  height: 440px;
+  border-top: 1px solid #d5dcec;
+  border-bottom: 1px solid #d5dcec;
+}
+
+.blockly-host .blocklyToolbox {
+  width: 104px;
+  padding-top: 8px;
+}
+
+.blockly-host .blocklyToolboxCategory {
+  height: 25px;
+  line-height: 25px;
+  margin-bottom: 0;
+}
+
+.blockly-host .blocklyToolboxCategoryLabel {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+}
+
+/* The line between the menu and the workspace. */
+.blockly-host .blocklyMainBackground {
+  stroke: #d5dcec;
+}
