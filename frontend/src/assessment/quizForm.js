@@ -22,7 +22,7 @@ export const emptyQuiz = () => ({
 const numberOrNull = (value) => (value === "" ? null : Number(value));
 
 // UTC time from the server -> the local time a datetime-local input needs.
-function toLocalInput(iso) {
+export function toLocalInput(iso) {
   if (!iso) return "";
   const date = new Date(iso);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000)

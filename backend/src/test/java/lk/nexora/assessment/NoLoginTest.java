@@ -45,4 +45,18 @@ class NoLoginTest {
             mvc.perform(request.header("X-Demo-User", "student")).andExpect(status().isUnauthorized());
         }
     }
+
+    @Test
+    void theAssignmentApisAreClosedOutsideDemoMode() throws Exception {
+        String assignments = "/api/assessment/instructor/assignments";
+
+        for (var request : List.of(
+                get(assignments),
+                get(assignments + "/1"),
+                post(assignments).contentType(MediaType.APPLICATION_JSON).content("{}"),
+                put(assignments + "/1").contentType(MediaType.APPLICATION_JSON).content("{}"),
+                post(assignments + "/1/publish"))) {
+            mvc.perform(request.header("X-Demo-User", "instructor")).andExpect(status().isUnauthorized());
+        }
+    }
 }

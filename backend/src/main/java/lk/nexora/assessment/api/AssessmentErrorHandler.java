@@ -22,7 +22,7 @@ public class AssessmentErrorHandler {
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<Map<String, String>> changedElsewhere() {
-        return error(HttpStatus.CONFLICT, "This quiz was changed somewhere else. Refresh the page and try again.");
+        return error(HttpStatus.CONFLICT, "This was changed somewhere else. Refresh the page and try again.");
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})

@@ -31,3 +31,9 @@ export const getQuiz = (id) => request(`/quizzes/${encodeURIComponent(id)}`);
 export const createQuiz = (quiz) => request("/quizzes", "POST", quiz);
 export const updateQuiz = (id, quiz) => request(`/quizzes/${id}`, "PUT", quiz);
 export const publishQuiz = (id) => request(`/quizzes/${id}/publish`, "POST");
+
+export const getMyAssignments = () => request("/assignments");
+export const getAssignment = (id) => request(`/assignments/${encodeURIComponent(id)}`);
+export const createAssignment = (assignment) => request("/assignments", "POST", assignment);
+export const updateAssignment = (id, assignment) => request(`/assignments/${id}`, "PUT", assignment);
+export const publishAssignment = (id) => request(`/assignments/${id}/publish`, "POST");
