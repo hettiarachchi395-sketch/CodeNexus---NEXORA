@@ -17,14 +17,21 @@ export default function AppRoutes({
 }) {
   return (
     <Routes>
+      <Route path="/parent/register" element={<pages.ParentRegister />} />
+      <Route path="/parent/login" element={<pages.ParentLogin />} />
       <Route path="/" element={wrapGuest(<pages.GuestHome />)} />
       <Route path="/catalogue" element={wrapGuest(<pages.Catalog guest />)} />
       <Route
-        path="/register"
-        element={wrapGuest(
-          <pages.LoginRegister mode="register" onLogin={setAuth} />,
-        )}
-      />
+  path="/register"
+  element={wrapGuest(<pages.RegisterChoice />)}
+/>
+
+<Route
+  path="/student/register"
+  element={wrapGuest(
+    <pages.LoginRegister mode="register" onLogin={setAuth} />,
+  )}
+/>
       <Route
         path="/login"
         element={wrapGuest(

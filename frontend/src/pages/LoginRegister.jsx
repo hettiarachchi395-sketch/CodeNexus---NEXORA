@@ -1,3 +1,5 @@
+
+import { authPost } from '../app/authApi.js';
 import React, { useState, useEffect } from "react";
 import { Link, Navigate, useNavigate, useParams, useLocation } from "react-router-dom";
 import * as Icons from "lucide-react";
@@ -20,27 +22,100 @@ export default function LoginRegister({ mode, onLogin }) {
     [confirm, setConfirm] = useState(""),
     [parent, setParent] = useState(""),
     [error, setError] = useState("");
-  const submit = (e) => {
-    e.preventDefault();
-    if (!username.trim() || !password) {
-      setError("Username and password are required.");
+  const submit = async (e) => {
+  e.preventDefault();
+  setError("");
+
+  if (!username.trim() || !password) {
+    setError("Username and password are required.");
+    return;
+  }
+
+  if (
+    mode === "register" &&
+    (!name.trim() ||
+      !parent.trim() ||
+      password.length < 8 ||
+      password !== confirm)
+  ) {
+    setError(
+      "Enter all fields, use 8+ character password, and ensure both passwords match."
+    );
+    return;
+  }
+
+  try {
+
+    if (mode === "register") {
+
+      const response = await authPost(
+        "/api/auth/register/student",
+        {
+          studentName: name.trim(),
+          username: username.trim(),
+          password,
+          parentName: parent.trim()
+        }
+      );
+
+      if (!response.ok) {
+        setError(
+          response.status === 409
+            ? "Username already exists."
+            : "Registration failed. Check your details."
+        );
+        return;
+      }
+
+      alert("Student account created successfully!");
+
+      setPassword("");
+      setConfirm("");
+
+      nav("/login" + loc.search);
       return;
     }
-    if (
-      mode === "register" &&
-      (!name.trim() ||
-        !parent.trim() ||
-        password.length < 8 ||
-        password !== confirm)
-    ) {
+
+    const response = await authPost("/api/auth/login", {
+      username: username.trim(),
+      password
+    });
+
+    if (!response.ok) {
       setError(
-        "Enter all fields, use 8+ character password, and ensure both passwords match.",
+        response.status === 401
+          ? "Invalid username or password."
+          : "Login failed. Please try again."
       );
       return;
     }
-    onLogin({ name: name || "Alex Fernando", username });
-    nav(course ? "/student/courses/" + course : "/student");
-  };
+
+    const user = await response.json();
+
+    if (user.role !== "STUDENT") {
+      const logoutResponse = await authPost("/api/auth/logout", {});
+
+      onLogin(null);
+
+      setError(
+        logoutResponse.ok
+          ? "Please use a student account."
+          : "Unable to end the session."
+      );
+
+      return;
+    }
+
+    onLogin(user);
+
+    nav(course
+      ? "/student/courses/" + encodeURIComponent(course)
+      : "/student");
+
+  } catch (error) {
+    setError("Unable to connect to the server.");
+  }
+};
   return (
     <Section
       title={
