@@ -54,13 +54,56 @@ public class AttemptService {
     // TODO: when Enrollment is merged, show and start only quizzes of the student's courses.
     public List<StudentQuizSummary> list() {
         Long studentId = requireStudent();
-        // First submit attempts whose time ran out. Each one is locked in its own new transaction.
+        submitOverdue(studentId);
+        return transaction.execute(status -> summaries(studentId));
+    }
+
+    /** Marks per course and topic, added up over this student's submitted quizzes. */
+    public TopicScoresResponse topicScores() {
+        Long studentId = requireStudent();
+        submitOverdue(studentId);
+        return transaction.execute(status -> scoresByTopic(studentId));
+    }
+
+    /** Submits attempts whose time ran out. Each one is locked in its own new transaction. */
+    private void submitOverdue(Long studentId) {
         for (Attempt attempt : attempts.findByStudentId(studentId)) {
             if (isOverdue(attempt, Instant.now()) && quizzes.existsById(attempt.quizId)) {
                 get(attempt.quizId, studentId);
             }
         }
-        return transaction.execute(status -> summaries(studentId));
+    }
+
+    private TopicScoresResponse scoresByTopic(Long studentId) {
+        Map<String, Map<Long, int[]>> byCourse = new HashMap<>(); // course -> topic id -> {earned, total}
+        Map<Long, String> topicNames = new HashMap<>();
+        for (Attempt attempt : attempts.findByStudentId(studentId)) {
+            if (attempt.status != AttemptStatus.SUBMITTED) {
+                continue;
+            }
+            Quiz quiz = quizzes.findById(attempt.quizId).orElse(null);
+            if (quiz == null) {
+                continue;
+            }
+            Map<Long, Integer> chosen = chosenOptions(attempt);
+            Map<Long, int[]> topics = byCourse.computeIfAbsent(quiz.courseId, id -> new TreeMap<>());
+            for (Question question : quiz.questions) {
+                topicNames.put(question.topic.id, question.topic.name);
+                addMarks(topics, question.topic.id, question, isCorrect(question, chosen.get(question.id)));
+            }
+        }
+
+        Map<String, String> courseNames = courses.findAll().stream()
+                .collect(Collectors.toMap(c -> c.id, c -> c.name));
+        List<TopicScoresResponse.CourseScores> result = byCourse.entrySet().stream()
+                .map(course -> new TopicScoresResponse.CourseScores(course.getKey(),
+                        courseNames.getOrDefault(course.getKey(), course.getKey()),
+                        course.getValue().entrySet().stream()
+                                .map(topic -> topicScore(topicNames.get(topic.getKey()), topic.getValue()))
+                                .toList()))
+                .sorted(Comparator.comparing(TopicScoresResponse.CourseScores::courseName))
+                .toList();
+        return new TopicScoresResponse(weakTopicPercent, result);
     }
 
     private List<StudentQuizSummary> summaries(Long studentId) {
@@ -190,7 +233,7 @@ public class AttemptService {
         int earned = 0;
         int correct = 0;
         for (Question question : quiz.questions) {
-            if (question.correctOption.equals(chosen.get(question.id))) {
+            if (isCorrect(question, chosen.get(question.id))) {
                 earned += question.marks;
                 correct++;
             }
@@ -202,6 +245,22 @@ public class AttemptService {
         attempt.xpAwarded = leaderboard.record(new LeaderboardService.QuizResult(
                 "assessment-" + attempt.id, quiz.courseId, attempt.studentId, correct, quiz.questions.size()
         )).xpAwarded();
+    }
+
+    private static boolean isCorrect(Question question, Integer selected) {
+        return question.correctOption.equals(selected);
+    }
+
+    private static <K> void addMarks(Map<K, int[]> byTopic, K topic, Question question, boolean correct) {
+        int[] score = byTopic.computeIfAbsent(topic, key -> new int[2]); // {earned, total}
+        score[0] += correct ? question.marks : 0;
+        score[1] += question.marks;
+    }
+
+    /** "Weak" is compared before rounding, so 49.9% is still weak. */
+    private ResultResponse.TopicScore topicScore(String name, int[] score) {
+        return new ResultResponse.TopicScore(name, score[0], score[1], score[0] * 100 / score[1],
+                score[0] * 100 < weakTopicPercent * score[1]);
     }
 
     private static Map<Long, Integer> chosenOptions(Attempt attempt) {
@@ -218,18 +277,13 @@ public class AttemptService {
         List<ResultResponse.ReviewItem> review = new ArrayList<>();
         for (Question question : quiz.questions) {
             Integer selected = chosen.get(question.id);
-            boolean correct = question.correctOption.equals(selected);
-            int[] score = byTopic.computeIfAbsent(question.topic.name, name -> new int[2]);
-            score[0] += correct ? question.marks : 0;
-            score[1] += question.marks;
+            boolean correct = isCorrect(question, selected);
+            addMarks(byTopic, question.topic.name, question, correct);
             review.add(new ResultResponse.ReviewItem(question.id, question.text, question.topic.name, question.marks,
                     List.copyOf(question.options), selected, question.correctOption, correct));
         }
-        // "Weak" is compared before rounding, so 49.9% is still weak.
         List<ResultResponse.TopicScore> topicScores = byTopic.entrySet().stream()
-                .map(e -> new ResultResponse.TopicScore(e.getKey(), e.getValue()[0], e.getValue()[1],
-                        e.getValue()[0] * 100 / e.getValue()[1],
-                        e.getValue()[0] * 100 < weakTopicPercent * e.getValue()[1]))
+                .map(e -> topicScore(e.getKey(), e.getValue()))
                 .toList();
         int total = quiz.totalMarks();
         return new ResultResponse(quiz.id, quiz.title, attempt.earnedMarks, total, attempt.earnedMarks * 100 / total,

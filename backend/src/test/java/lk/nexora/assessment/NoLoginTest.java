@@ -40,7 +40,8 @@ class NoLoginTest {
                 get(attempt),
                 put(attempt + "/answers/1").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"selectedOption\":1,\"markedForReview\":false}"),
-                post(attempt + "/submit"))) {
+                post(attempt + "/submit"),
+                get("/api/assessment/student/topic-scores"))) {
             mvc.perform(request.header("X-Demo-User", "student")).andExpect(status().isUnauthorized());
         }
     }

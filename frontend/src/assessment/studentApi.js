@@ -1,4 +1,4 @@
-const API = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "") + "/assessment/student/quizzes";
+const API = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "") + "/assessment/student";
 
 // DEMO ONLY: replace this header with the real login token when login is ready.
 const DEMO_HEADERS = { "X-Demo-User": "student" };
@@ -29,10 +29,12 @@ async function request(path, method = "GET", body) {
   return data;
 }
 
-export const getQuizzes = () => request("");
-export const startAttempt = (quizId) => request(`/${encodeURIComponent(quizId)}/attempt`, "POST");
-export const getAttempt = (quizId) => request(`/${encodeURIComponent(quizId)}/attempt`);
+const attemptPath = (quizId) => `/quizzes/${encodeURIComponent(quizId)}/attempt`;
+
+export const getQuizzes = () => request("/quizzes");
+export const getTopicScores = () => request("/topic-scores");
+export const startAttempt = (quizId) => request(attemptPath(quizId), "POST");
+export const getAttempt = (quizId) => request(attemptPath(quizId));
 export const saveAnswer = (quizId, questionId, answer) =>
-  request(`/${encodeURIComponent(quizId)}/attempt/answers/${questionId}`, "PUT", answer);
-export const submitAttempt = (quizId) =>
-  request(`/${encodeURIComponent(quizId)}/attempt/submit`, "POST");
+  request(`${attemptPath(quizId)}/answers/${questionId}`, "PUT", answer);
+export const submitAttempt = (quizId) => request(`${attemptPath(quizId)}/submit`, "POST");
