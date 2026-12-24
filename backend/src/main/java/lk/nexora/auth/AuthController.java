@@ -52,4 +52,35 @@ public class AuthController {
                         "parentLinkStatus", "PENDING"
                 ));
     }
+    @PostMapping("/register/admin")
+public ResponseEntity<?> registerAdmin(
+        @Valid @RequestBody AdminRegistrationRequest request) {
+
+    Long accountId =
+            registrationService.registerAdmin(request);
+
+    return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(Map.of(
+                    "id", accountId,
+                    "message", "Admin account created successfully",
+                    "role", "ADMIN"
+            ));
+}
+@PostMapping("/register/instructor")
+public ResponseEntity<?> registerInstructor(
+        @Valid @RequestBody InstructorRegistrationRequest request) {
+
+    Long accountId =
+            registrationService.registerInstructor(request);
+
+    return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(Map.of(
+                    "id", accountId,
+                    "message", "Instructor application submitted successfully",
+                    "role", "INSTRUCTOR",
+                    "status", "PENDING"
+            ));
+}
 }

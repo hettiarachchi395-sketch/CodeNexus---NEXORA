@@ -61,7 +61,13 @@ public class SecurityConfig {
             CsrfTokenRepository csrfRepository) throws Exception {
 
         http
-            .securityMatcher("/api/auth/**", "/api/parent/**")
+            .securityMatcher(
+    "/api/auth/**",
+    "/api/parent/**",
+    "/api/admin/**",
+    "/api/instructor/**"
+
+            )
 
             .csrf(csrf -> csrf
                 .csrfTokenRepository(csrfRepository))
@@ -70,14 +76,20 @@ public class SecurityConfig {
                 .securityContextRepository(contextRepository))
 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET,
-                    "/api/auth/csrf").permitAll()
-                .requestMatchers(HttpMethod.POST,
-                    "/api/auth/login",
-                     "/api/auth/register/student",
-                    "/api/auth/register/parent").permitAll()
-                .requestMatchers("/api/parent/**").hasRole("PARENT")
-                .anyRequest().authenticated())
+    .requestMatchers(HttpMethod.GET,
+        "/api/auth/csrf").permitAll()
+
+    .requestMatchers(HttpMethod.POST,
+        "/api/auth/login",
+        "/api/auth/register/parent",
+        "/api/auth/register/student",
+        "/api/auth/register/admin",
+        "/api/auth/register/instructor").permitAll()
+
+    .requestMatchers("/api/parent/**").hasRole("PARENT")
+    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+    .requestMatchers("/api/instructor/**").hasRole("INSTRUCTOR")
+    .anyRequest().authenticated())
 
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint(

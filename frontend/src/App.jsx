@@ -1,3 +1,7 @@
+import InstructorRegister from "./pages/InstructorRegister.jsx";
+import InstructorLogin from "./pages/InstructorLogin.jsx";
+import AdminRegister from "./pages/AdminRegister.jsx";
+import AdminLogin from "./pages/AdminLogin.jsx";
 import RegisterChoice from "./pages/RegisterChoice.jsx";
 import { Navigate, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -35,6 +39,10 @@ import { authPost } from "./app/authApi.js";
    Catalog,
    LoginRegister,
    ParentRegister,
+   AdminRegister,
+AdminLogin,
+InstructorRegister,
+InstructorLogin,
     ParentLogin,
     RegisterChoice,
    CourseDetail,

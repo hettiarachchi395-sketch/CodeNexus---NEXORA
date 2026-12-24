@@ -12,9 +12,14 @@ import org.springframework.stereotype.Service;
 public class AccountDetailsService implements UserDetailsService {
 
     private final UserAccountRepository userRepository;
+    private final InstructorApplicationRepository applicationRepository;
 
-    public AccountDetailsService(UserAccountRepository userRepository) {
+    public AccountDetailsService(
+            UserAccountRepository userRepository,
+            InstructorApplicationRepository applicationRepository) {
+
         this.userRepository = userRepository;
+        this.applicationRepository = applicationRepository;
     }
 
     @Override
@@ -25,9 +30,17 @@ public class AccountDetailsService implements UserDetailsService {
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found"));
 
+        boolean disabled =
+                account.getRole() == Role.INSTRUCTOR
+                && !applicationRepository.existsByInstructor_IdAndStatus(
+                    account.getId(),
+                    InstructorApplication.Status.APPROVED
+                );
+
         return User.withUsername(account.getUsername())
                 .password(account.getPasswordHash())
                 .roles(account.getRole().name())
+                .disabled(disabled)
                 .build();
     }
 }

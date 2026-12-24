@@ -2,7 +2,7 @@ package lk.nexora.auth;
 
 public enum Role {
     STUDENT,
-    Instructor,
+    INSTRUCTOR,
     PARENT,
     ADMIN
 }

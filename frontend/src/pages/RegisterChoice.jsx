@@ -33,14 +33,14 @@ function RegisterChoice() {
       description: 'Apply to deliver engaging classes',
       icon: Presentation,
       color: 'bg-purple-100 text-purple-700',
-      path: null
+      path: "/instructor/register"
     },
     {
       title: 'Register as Admin',
       description: 'Administrator account request',
       icon: Settings,
       color: 'bg-emerald-100 text-emerald-700',
-      path: null
+      path: '/admin/register'
     }
   ];
 
