@@ -1,3 +1,6 @@
+
+
+import InstructorApprovals from "./pages/InstructorApprovals.jsx";
 import InstructorRegister from "./pages/InstructorRegister.jsx";
 import InstructorLogin from "./pages/InstructorLogin.jsx";
 import AdminRegister from "./pages/AdminRegister.jsx";
@@ -40,9 +43,10 @@ import { authPost } from "./app/authApi.js";
    LoginRegister,
    ParentRegister,
    AdminRegister,
-AdminLogin,
-InstructorRegister,
-InstructorLogin,
+   AdminLogin,
+   InstructorApprovals,
+  InstructorRegister,
+   InstructorLogin,
     ParentLogin,
     RegisterChoice,
    CourseDetail,

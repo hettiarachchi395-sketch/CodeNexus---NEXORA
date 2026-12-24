@@ -57,7 +57,14 @@ function RoleLogin({
         return;
       }
 
-      setSuccess(`${title} login successful!`);
+      if (role === 'ADMIN') {
+  navigate('/admin/instructor-applications', {
+    replace: true
+  });
+  return;
+}
+
+setSuccess(`${title} login successful!`);
 
     } catch (error) {
       setError('Unable to connect to the server.');

@@ -36,7 +36,10 @@ export default function AppRoutes({
   path="/register"
   element={wrapGuest(<pages.RegisterChoice />)}
 />
-
+<Route
+  path="/admin/instructor-applications"
+  element={<pages.InstructorApprovals />}
+/>
 <Route
   path="/student/register"
   element={wrapGuest(
@@ -44,12 +47,18 @@ export default function AppRoutes({
   )}
 />
       <Route
-        path="/login"
-        element={wrapGuest(
-          <pages.LoginRegister mode="login" onLogin={setAuth} />,
-        )}
-      />
+  path="/login"
+  element={wrapGuest(
+    <pages.RegisterChoice mode="login" />
+  )}
+/>
 
+<Route
+  path="/student/login"
+  element={wrapGuest(
+    <pages.LoginRegister mode="login" onLogin={setAuth} />
+  )}
+/>
       <Route
         path="/student"
         element={wrapStudent(
