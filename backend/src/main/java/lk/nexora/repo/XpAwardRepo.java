@@ -15,7 +15,8 @@ public interface XpAwardRepo extends JpaRepository<XpAward,Long>{
         String course
     );
     interface CourseTotal { 
-        Long getStudentId(); Long getXp();
+        Long getStudentId(); 
+        Long getXp();
     }
 
 }

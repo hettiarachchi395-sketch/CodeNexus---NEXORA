@@ -1,33 +1,160 @@
-import React, { useState, useEffect } from "react";
-import { Link, Navigate, useNavigate, useParams, useLocation } from "react-router-dom";
-import * as Icons from "lucide-react";
-import { useLeaderboardCourses, useCourseLeaderboard, submitDemoResult } from "../leaderboardApi.js";
-import { Card, Notice, Section } from "../components/ui.jsx";
-import CourseCards from "../components/CourseCards.jsx";
-import { COURSES } from "../data/courses.js";
-import { ASSIGNMENTS, QUIZ, DEFAULT_CODES, VIDEOS, INITIAL_ORDERS } from "../data/appData.js";
-const { ArrowRight, AlertTriangle, Bell, BookOpen, Brain, CalendarDays, Camera, CameraOff, CheckCircle, CheckCircle2, ChevronRight, ClipboardList, Code2, Download, ExternalLink, FileText, Filter, GraduationCap, Hand, Home, LogIn, LogOut, MapPin, Menu, Mic, MicOff, Monitor, Package, Play, PlayCircle, Plus, RotateCcw, Search, Send, Shapes, ShoppingBag, ShoppingCart, ShieldCheck, Sparkles, Star, Trash2, Trophy, Upload, User, UserPlus, Video, X, Clock } = Icons;
-const money = (n) => "LKR " + Number(n).toLocaleString("en-LK");
 
+import { Link } from "react-router-dom";
+import { Bell } from "lucide-react";
+import { Card, Section } from "../components/ui.jsx";
+import React, { useState, useEffect } from "react";
 
 export default function Notifications() {
+
+  // 1. Notification state
+  const [notifications, setNotifications] =
+    useState([]);
+
+  useEffect(() => {
+    // Fetch notifications from the backend API
+    fetch("/api/notifications")
+      .then((response) => {
+            if (!response.ok) {
+                throw new Error("Failed to load notifications");
+            }
+            return response.json();
+          })
+      .then((data) => {
+        setNotifications(data);
+      })
+      .catch((error) => {
+        console.error("Error fetching notifications:", error);
+      });
+  }, []);
+
+  // 2. Calculate unread count
+  const unreadCount = notifications.filter(
+    (notification) => !notification.isRead
+  ).length;
+
+  // 3. Mark one notification as read
+  const markAsRead = (id) => {
+    setNotifications((previousNotifications) =>
+      previousNotifications.map((notification) =>
+        notification.id === id
+          ? { ...notification, isRead: true }
+          : notification
+      )
+    );
+  };
+
+  // 4. Mark all notifications as read
+  const markAllAsRead = () => {
+    setNotifications((previousNotifications) =>
+      previousNotifications.map((notification) => ({
+        ...notification,
+        isRead: true
+      }))
+    );
+  };
+
   return (
-    <Section
-      title="Assignment deadline reminders"
-      subtitle="Deadline notifications only Ãƒâ€šÃ‚Â· No email or SMS"
-    >
-      <div className="grid gap-5 md:grid-cols-2">
-        {ASSIGNMENTS.map((a) => (
-          <Card key={a.id}>
-            <Bell className="mb-4 text-nblue" />
-            <h3 className="panel-title">{a.title}</h3>
-            <p className="muted my-3">Due {a.due} Ãƒâ€šÃ‚Â· Reminder enabled</p>
-            <Link className="btn-light" to={"/student/assignments/" + a.id}>
-              Open assignment
-            </Link>
-          </Card>
-        ))}
+    <Section title="Assignment deadline reminders">
+
+      {/* Notification count and Mark all button */}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+
+        <p className="muted">
+          {unreadCount} unread notifications
+        </p>
+
+        <button
+          className="btn-light"
+          onClick={markAllAsRead}
+          disabled={unreadCount === 0}
+        >
+          Mark all as read
+        </button>
+
       </div>
+
+      {/* Notification cards */}
+
+      <div className="grid gap-5 md:grid-cols-2">
+
+        {notifications.map((notification) => (
+
+          <Card key={notification.id}>
+
+            {/* Card header */}
+
+            <div className="flex justify-between items-center mb-4">
+
+              <Bell className="text-nblue" />
+
+              {notification.isRead ? (
+
+                <span className="text-green-600 text-xs">
+                  ✓ Read
+                </span>
+
+              ) : (
+
+                <div className="flex items-center gap-2">
+
+                  <span className="text-blue-600 text-xs font-semibold">
+                    Unread
+                  </span>
+
+                  <button
+                    className="text-xs text-blue-600 font-medium
+                               px-5 py-1 rounded-md
+                               hover:bg-blue-50 transition-colors"
+                    onClick={() => markAsRead(notification.id)}
+                  >
+                    ✓ Mark as read
+                  </button>
+
+                </div>
+
+              )}
+
+            </div>
+
+            {/* Notification title */}
+
+            <h3 className="panel-title">
+              {notification.title}
+            </h3>
+
+            {/* Notification message */}
+
+            <p className="muted my-3">
+              {notification.message}
+            </p>
+
+            {/* Notification created time */}
+
+            <p className="muted my-3">
+              {new Date(notification.createdAt).toLocaleString()}
+            </p>
+
+            {/* Open assignment button */}
+
+            <div className="flex flex-wrap gap-3">
+
+              <Link
+                className="btn-light"
+                to={"/student/assignments/" + notification.assignmentId}
+                onClick={() => markAsRead(notification.id)}
+              >
+                Open assignment
+              </Link>
+
+            </div>
+
+          </Card>
+
+        ))}
+
+      </div>
+
     </Section>
   );
 }
