@@ -5,9 +5,11 @@ import { Card, Section } from "../components/ui.jsx";
 import CircuitBoard from "../components/circuit/CircuitBoard.jsx";
 import PartsPanel from "../components/circuit/PartsPanel.jsx";
 import SimulationPanel from "../components/circuit/SimulationPanel.jsx";
+import SaveStatus from "../components/SaveStatus.jsx";
 import * as edits from "../lib/circuitEdits.js";
 import { EXAMPLE_CIRCUIT, PROGRAMS } from "../lib/circuitParts.js";
 import { analyseCircuit, litLeds } from "../lib/circuitRules.js";
+import { useSavedWork } from "../lib/useSavedWork.js";
 
 export default function Circuit() {
   // "saved" is the copy kept in the browser. "history" is what we work on.
@@ -31,6 +33,21 @@ export default function Circuit() {
   useEffect(() => {
     setSaved(circuit);
   }, [circuit, setSaved]);
+
+  // The circuit and its program are also saved on the server.
+  const { status: saveStatus, touch } = useSavedWork({
+    circuit: {
+      read: () => ({ parts: circuit.parts, wires: circuit.wires, program }),
+      apply: (work) => {
+        const next = { parts: work.parts, wires: work.wires };
+        if (!edits.isValidCircuit(next)) return;
+        setHistory(edits.startHistory(next));
+        setProgram(work.program);
+        setSelected(null);
+        setPendingPin(null);
+      },
+    },
+  });
 
   // The blink program: pin 13 is on for one second, then off for one second.
   useEffect(() => {
@@ -56,7 +73,10 @@ export default function Circuit() {
     setPendingPin(null);
   };
 
-  const change = (edit) => setHistory((h) => edits.commit(h, edit(h.present)));
+  const change = (edit) => {
+    if (edit(circuit) !== circuit) touch("circuit");
+    setHistory((h) => edits.commit(h, edit(h.present)));
+  };
 
   const deleteSelected = () => {
     if (!selected) return;
@@ -66,6 +86,7 @@ export default function Circuit() {
 
   const undo = () => {
     setHistory(edits.undo);
+    touch("circuit");
     clearSelection();
   };
 
@@ -116,7 +137,8 @@ export default function Circuit() {
   };
 
   const actions = (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <SaveStatus status={saveStatus} />
       <button className="btn-light" onClick={undo} disabled={!history.past.length}>
         <Undo2 size={17} /> Undo
       </button>
@@ -169,7 +191,10 @@ export default function Circuit() {
           showResult={showResult}
           hasButton={circuit.parts.some((p) => p.type === "button")}
           program={program}
-          onProgram={setProgram}
+          onProgram={(id) => {
+            setProgram(id);
+            touch("circuit");
+          }}
           onRun={run}
           onStop={stop}
           onCheck={() => setShowResult(true)}

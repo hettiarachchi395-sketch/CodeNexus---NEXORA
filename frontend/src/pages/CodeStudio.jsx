@@ -1,13 +1,16 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Check, Play } from "lucide-react";
 import { usePersist } from "../app/storage.js";
 import { Card, Section } from "../components/ui.jsx";
 import CodeEditor from "../components/code/CodeEditor.jsx";
 import OutputPanel from "../components/code/OutputPanel.jsx";
 import TaskPanel from "../components/code/TaskPanel.jsx";
+import SaveStatus from "../components/SaveStatus.jsx";
 import { BLOCKLY_EXAMPLE } from "../data/blocklySetup.js";
 import { CODE_TASKS, PYTHON_EXAMPLE } from "../data/codeTasks.js";
 import { loadPython, runPython } from "../lib/pythonRunner.js";
+import { useSavedWork } from "../lib/useSavedWork.js";
+import { joinTasks } from "../lib/workSync.js";
 
 // Blockly is big, so it is downloaded only when the Blockly tab is opened.
 const BlocklyEditor = lazy(() => import("../components/code/BlocklyEditor.jsx"));
@@ -31,7 +34,6 @@ export default function CodeStudio() {
   const [input, setInput] = usePersist("nexora-code-input", "");
   const [done, setDone] = usePersist("nexora-code-done", {});
   const [taskId, setTaskId] = usePersist("nexora-code-task", CODE_TASKS[0].id);
-  const [edited, setEdited] = useState(false);
   const [status, setStatus] = useState("");
   const [result, setResult] = useState(null);
   const [check, setCheck] = useState(null);
@@ -42,6 +44,37 @@ export default function CodeStudio() {
   // Run and Check task use this, so both tabs work the same way.
   const program = isBlockly ? blockCode : code;
 
+  // The newest finished tasks, also before React has drawn the page again.
+  const doneNow = useRef(done);
+  doneNow.current = done;
+
+  // Python code, blocks and finished tasks are also saved on the server.
+  const { status: saveStatus, touch } = useSavedWork({
+    python: {
+      read: () => ({ code }),
+      apply: (work) => {
+        setCode(work.code);
+        setCheck(null);
+      },
+    },
+    blocks: {
+      read: () => ({ blocks }),
+      apply: (work) => {
+        setBlocks(work.blocks);
+        setBlocksVersion((version) => version + 1);
+        setCheck(null);
+      },
+    },
+    tasks: {
+      read: () => ({ done: Object.keys(doneNow.current).filter((id) => doneNow.current[id]) }),
+      apply: (work) => {
+        doneNow.current = Object.fromEntries(work.done.map((id) => [id, true]));
+        setDone(doneNow.current);
+      },
+      merge: joinTasks,
+    },
+  });
+
   // Start loading Python early, so the first Run is faster.
   useEffect(() => {
     loadPython().catch(() => {});
@@ -49,7 +82,7 @@ export default function CodeStudio() {
 
   const changeCode = (value) => {
     setCode(value);
-    setEdited(true);
+    touch("python");
     setCheck(null);
   };
 
@@ -62,7 +95,7 @@ export default function CodeStudio() {
     setBlocks(nextBlocks);
     setBlockCode(python);
     if (!byStudent) return;
-    setEdited(true);
+    touch("blocks");
     if (python !== blockCode) setCheck(null); // Only moving a block keeps the message.
   };
 
@@ -70,7 +103,7 @@ export default function CodeStudio() {
   const replaceBlocks = (nextBlocks) => {
     setBlocks(nextBlocks);
     setBlocksVersion((version) => version + 1);
-    setEdited(true);
+    touch("blocks");
     setCheck(null);
     setResult(null);
   };
@@ -78,7 +111,6 @@ export default function CodeStudio() {
   const changeLanguage = (name) => {
     if (name === lang) return;
     setLang(name);
-    setEdited(false);
     setResult(null);
     setCheck(null);
   };
@@ -120,6 +152,7 @@ export default function CodeStudio() {
         }
       }
       setDone((old) => ({ ...old, [task.id]: true }));
+      touch("tasks");
       setCheck({ passed: true, message: `Correct. You finished "${task.title}".` });
     });
 
@@ -154,7 +187,7 @@ export default function CodeStudio() {
           <Card className="min-w-0 overflow-hidden !p-0">
             <div className="flex items-center justify-between px-5 py-4">
               <h2 className="font-bold text-[#263970]">{isBlockly ? "Blocks" : "main.py"}</h2>
-              {edited && <span className="muted">Saved</span>}
+              <SaveStatus status={saveStatus} />
             </div>
             {isBlockly ? (
               <Suspense fallback={<p className="muted h-[440px] px-5">Loading blocks...</p>}>
