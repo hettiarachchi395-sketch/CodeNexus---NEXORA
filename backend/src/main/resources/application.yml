@@ -10,7 +10,14 @@ spring:
   sql:
     init:
       mode: never
+  servlet:
+    multipart: # assignment photos and videos
+      max-file-size: 20MB
+      max-request-size: 21MB
+      resolve-lazily: true # so a too large file gets our own error message
 server:
   port: 8080
+  tomcat:
+    max-swallow-size: 30MB # read a rejected upload, so the browser still gets the answer
 assessment:
   weak-topic-percent: 50 # a topic score below this is a weak topic
