@@ -1,5 +1,4 @@
 // Turns server data into one general "work item" shape for the Assessments dashboard.
-// When assignments are built, add assignmentToWorkItem() here and put its items in the same list.
 
 export const FILTERS = [
   ["all", "All"],
@@ -15,6 +14,15 @@ const QUIZ_STATES = {
   CLOSED: { group: "closed", status: "Closed", action: null },
 };
 
+const ASSIGNMENT_STATES = {
+  NOT_STARTED: { group: "todo", status: "To do", action: "Start" },
+  DRAFT: { group: "todo", status: "Draft saved", action: "Continue" },
+  SUBMITTED: { group: "submitted", status: "Submitted", action: "View" },
+  CLOSED: { group: "closed", status: "Closed", action: "View" },
+};
+
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
 export const quizToWorkItem = (quiz) => ({
   ...QUIZ_STATES[quiz.state],
   key: `quiz-${quiz.id}`,
@@ -25,6 +33,22 @@ export const quizToWorkItem = (quiz) => ({
   dueAt: quiz.deadline,
   marks:
     quiz.earnedMarks === null ? `${quiz.totalMarks} marks` : `${quiz.earnedMarks} of ${quiz.totalMarks} marks`,
+  details: `${quiz.courseName}. ${plural(quiz.questionCount, "question")}, ${plural(quiz.timeLimitMinutes, "minute")}, ${quiz.totalMarks} marks`,
+  // The quiz screen itself lives at /student/quiz.
+  path: `/student/quiz?quiz=${quiz.id}`,
+});
+
+export const assignmentToWorkItem = (assignment) => ({
+  ...ASSIGNMENT_STATES[assignment.state],
+  key: `assignment-${assignment.id}`,
+  id: assignment.id,
+  type: "Assignment",
+  title: assignment.title,
+  course: assignment.courseName,
+  dueAt: assignment.deadline,
+  marks: `${assignment.totalMarks} marks`,
+  details: `${assignment.courseName}. Assignment, ${assignment.totalMarks} marks`,
+  path: `/student/assignments/${assignment.id}`,
 });
 
 const GROUP_ORDER = { todo: 0, submitted: 1, closed: 2 };
@@ -46,11 +70,9 @@ export const filterWorkItems = (items, filter, search) => {
   );
 };
 
-/** The open quiz with the nearest deadline, or nothing. */
-export const nextOpenQuiz = (quizzes, now = new Date()) =>
-  quizzes
-    .filter((q) => QUIZ_STATES[q.state].group === "todo" && new Date(q.deadline) > now)
-    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))[0] ?? null;
+/** The open quiz or assignment with the nearest deadline, or nothing. */
+export const nextOpenItem = (items, now = new Date()) =>
+  sortWorkItems(items).find((item) => item.group === "todo" && new Date(item.dueAt) > now) ?? null;
 
 /** "today at 11:59 PM" or "28 Dec 2026, 5:00 PM", in the student's own time zone. */
 export const formatDue = (iso, now = new Date()) => {

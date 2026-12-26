@@ -3,11 +3,21 @@ import { Link, useNavigate } from "react-router-dom";
 import Message from "../components/Message.jsx";
 import TopicScoresCard from "../components/TopicScoresCard.jsx";
 import { getQuizzes, getTopicScores, startAttempt } from "../studentApi.js";
-import { FILTERS, filterWorkItems, formatDue, nextOpenQuiz, quizToWorkItem, sortWorkItems } from "../workItems.js";
+import { getAssignments } from "../submissionApi.js";
+import {
+  FILTERS,
+  assignmentToWorkItem,
+  filterWorkItems,
+  formatDue,
+  nextOpenItem,
+  quizToWorkItem,
+  sortWorkItems,
+} from "../workItems.js";
 
 const STATUS_STYLES = {
   "To do": "bg-[#FFF0DC] text-[#8A4B00]",
   "In progress": "bg-[#FFE2BC] text-[#7A4200]",
+  "Draft saved": "bg-[#FFE2BC] text-[#7A4200]",
   Submitted: "bg-[#E3E9FD] text-[#3148C4]",
   Closed: "bg-[#FCE8EC] text-[#A81F3A]",
 };
@@ -17,12 +27,11 @@ const BUTTON =
 const PRIMARY = `${BUTTON} bg-[#5069ef] text-white`;
 const LIGHT = `${BUTTON} bg-[#E3E9FD] text-[#3148C4]`;
 
-/** The quiz screen itself lives at /student/quiz. */
-const quizPath = (id) => `/student/quiz?quiz=${id}`;
-
 export default function AssessmentDashboard() {
   const navigate = useNavigate();
   const [quizzes, setQuizzes] = useState(null);
+  const [assignments, setAssignments] = useState(null);
+  const [assignmentError, setAssignmentError] = useState("");
   const [scores, setScores] = useState(null);
   const [listError, setListError] = useState("");
   const [scoresError, setScoresError] = useState("");
@@ -36,6 +45,9 @@ export default function AssessmentDashboard() {
     getQuizzes()
       .then((rows) => active && setQuizzes(rows))
       .catch((e) => active && setListError(e.message));
+    getAssignments()
+      .then((rows) => active && setAssignments(rows))
+      .catch((e) => active && setAssignmentError(e.message));
     getTopicScores()
       .then((data) => active && setScores(data))
       .catch((e) => active && setScoresError(e.message));
@@ -49,16 +61,16 @@ export default function AssessmentDashboard() {
     setStartError("");
     try {
       await startAttempt(id);
-      navigate(quizPath(id));
+      navigate(`/student/quiz?quiz=${id}`);
     } catch (e) {
       setStartError(e.message);
       setStarting(null);
     }
   };
 
-  /** Start, Continue or View. Closed work has no button. */
+  /** Start, Continue or View. A closed quiz has no button. Only starting a quiz needs a server call. */
   const actionButton = (item, className, label = item.action) => {
-    if (item.action === "Start") {
+    if (item.type === "Quiz" && item.action === "Start") {
       return (
         <button type="button" className={className} disabled={starting !== null} onClick={() => start(item.id)}>
           {starting === item.id ? "Starting..." : label}
@@ -66,22 +78,28 @@ export default function AssessmentDashboard() {
       );
     }
     return item.action ? (
-      <Link className={className} to={quizPath(item.id)}>
+      <Link className={className} to={item.path}>
         {label}
       </Link>
     ) : null;
   };
 
-  const items = sortWorkItems((quizzes ?? []).map(quizToWorkItem));
+  const items = sortWorkItems([
+    ...(quizzes ?? []).map(quizToWorkItem),
+    ...(assignments ?? []).map(assignmentToWorkItem),
+  ]);
   const shown = filterWorkItems(items, filter, search);
-  const next = quizzes && nextOpenQuiz(quizzes);
+  // Wait for both lists, so "due next" does not jump from one to the other.
+  const loaded = (quizzes !== null || listError !== "") && (assignments !== null || assignmentError !== "");
+  const complete = quizzes !== null && assignments !== null;
+  const next = loaded ? nextOpenItem(items) : null;
 
   return (
     <div className="space-y-6 text-[#1B2654]">
       <input
         type="search"
-        aria-label="Search quizzes"
-        placeholder="Search quizzes"
+        aria-label="Search your work"
+        placeholder="Search your work"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="h-11 w-full max-w-[340px] rounded-[10px] border border-[#D5DEF5] bg-white px-4 text-sm outline-none focus:border-[#5069ef] focus:ring-2 focus:ring-[#5069ef]/20"
@@ -94,29 +112,23 @@ export default function AssessmentDashboard() {
       </div>
 
       {listError && <Message>{listError}</Message>}
+      {assignmentError && assignmentError !== listError && <Message>{assignmentError}</Message>}
       {startError && <Message>{startError}</Message>}
 
       {next && (
         <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-[#5069ef] px-7 py-[26px] text-white">
           <div className="min-w-0 space-y-1.5">
-            <p className="text-sm font-semibold">Due {formatDue(next.deadline)}</p>
+            <p className="text-sm font-semibold">Due {formatDue(next.dueAt)}</p>
             <h2 className="break-words text-2xl font-bold">{next.title}</h2>
-            <p className="text-sm">
-              {next.courseName}. {next.questionCount} {next.questionCount === 1 ? "question" : "questions"},{" "}
-              {next.timeLimitMinutes} {next.timeLimitMinutes === 1 ? "minute" : "minutes"}, {next.totalMarks} marks
-            </p>
+            <p className="text-sm">{next.details}</p>
           </div>
-          {actionButton(
-            quizToWorkItem(next),
-            `${BUTTON} bg-white text-[#3148C4]`,
-            next.state === "IN_PROGRESS" ? "Continue quiz" : "Start quiz",
-          )}
+          {actionButton(next, `${BUTTON} bg-white text-[#3148C4]`, `${next.action} ${next.type.toLowerCase()}`)}
         </section>
       )}
-      {quizzes && !next && (
+      {complete && !next && (
         <section className="rounded-2xl bg-[#5069ef] px-7 py-[26px] text-white">
           <h2 className="text-2xl font-bold">You are all caught up</h2>
-          <p className="mt-1.5 text-sm">There are no open quizzes right now.</p>
+          <p className="mt-1.5 text-sm">There is no open work right now.</p>
         </section>
       )}
 
@@ -141,7 +153,7 @@ export default function AssessmentDashboard() {
             </div>
           </div>
 
-          {!listError && !quizzes && <p className="text-sm text-[#5F6B8C]">Loading your work...</p>}
+          {!loaded && <p className="text-sm text-[#5F6B8C]">Loading your work...</p>}
           {shown.map((item) => (
             <div key={item.key} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-[#F4F7FE] p-4">
               <div className="min-w-0 flex-[1_1_220px] space-y-1">
@@ -157,9 +169,9 @@ export default function AssessmentDashboard() {
               {actionButton(item, item.group === "todo" ? PRIMARY : LIGHT)}
             </div>
           ))}
-          {quizzes && shown.length === 0 && (
+          {complete && shown.length === 0 && (
             <p className="px-4 py-7 text-center text-sm text-[#5F6B8C]">
-              {items.length === 0 ? "There are no quizzes yet." : "Nothing matches. Try another word or filter."}
+              {items.length === 0 ? "There is no work yet." : "Nothing matches. Try another word or filter."}
             </p>
           )}
         </section>

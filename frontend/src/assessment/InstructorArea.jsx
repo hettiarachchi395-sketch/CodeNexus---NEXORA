@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "../components/Layout.jsx";
 import AssignmentBuilder from "./pages/AssignmentBuilder.jsx";
 import AssignmentList from "./pages/AssignmentList.jsx";
+import AssignmentSubmissions from "./pages/AssignmentSubmissions.jsx";
 import QuizBuilder from "./pages/QuizBuilder.jsx";
 import QuizList from "./pages/QuizList.jsx";
 
@@ -24,7 +25,8 @@ export default function InstructorArea() {
         <Route path="assignments" element={<AssignmentList />} />
         <Route path="create-assignment" element={<AssignmentBuilder />} />
         <Route path="assignments/:id" element={<AssignmentBuilder />} />
-        <Route path="*" element={<Navigate to="/instructor/quizzes" replace />} />
+        <Route path="assignments/:id/submissions" element={<AssignmentSubmissions />} />
+        <Route path="*"element={<Navigate to="/instructor/quizzes" replace />} />
       </Routes>
     </Layout>
   );

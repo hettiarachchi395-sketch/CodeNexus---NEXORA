@@ -54,9 +54,16 @@ export default function AssignmentList() {
                   marks, {formatDeadline(a.deadline)}
                 </p>
               </div>
-              <Link className="btn-light" to={`/instructor/assignments/${a.id}`}>
-                {a.status === "DRAFT" ? "Edit" : "View"}
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                {a.status === "PUBLISHED" && (
+                  <Link className="btn" to={`/instructor/assignments/${a.id}/submissions`}>
+                    View work
+                  </Link>
+                )}
+                <Link className="btn-light" to={`/instructor/assignments/${a.id}`}>
+                  {a.status === "DRAFT" ? "Edit" : "View"}
+                </Link>
+              </div>
             </div>
           ))}
         </Card>

@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import InstructorArea from "../assessment/InstructorArea.jsx";
 import AssessmentDashboard from "../assessment/pages/AssessmentDashboard.jsx";
+import StudentAssignment from "../assessment/pages/StudentAssignment.jsx";
+import StudentAssignments from "../assessment/pages/StudentAssignments.jsx";
 
 export default function AppRoutes({
   pages,
@@ -52,28 +54,8 @@ export default function AppRoutes({
       />
       <Route path="/student/learning" element={wrapStudent(<pages.Learning />)} />
       <Route path="/student/assessments" element={wrapStudent(<AssessmentDashboard />)} />
-      <Route
-        path="/student/assignments"
-        element={wrapStudent(
-          <pages.Assignments
-            submissions={submissions}
-            setSubmissions={setSubmissions}
-          />,
-        )}
-      />
-      <Route
-        path="/student/assignments/:id"
-        element={wrapStudent(
-          <pages.AssignmentDetail
-            submissions={submissions}
-            setSubmissions={setSubmissions}
-          />,
-        )}
-      />
-      <Route
-        path="/student/assignments/confirmation/:id"
-        element={wrapStudent(<pages.Submitted />)}
-      />
+      <Route path="/student/assignments" element={wrapStudent(<StudentAssignments />)} />
+      <Route path="/student/assignments/:id" element={wrapStudent(<StudentAssignment />)} />
       <Route
         path="/student/quiz"
         element={wrapStudent(<pages.Quiz onResult={setQuiz} result={quiz} />)}
