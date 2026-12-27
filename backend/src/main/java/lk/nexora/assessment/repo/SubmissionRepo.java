@@ -21,6 +21,12 @@ public interface SubmissionRepo extends JpaRepository<Submission, Long> {
     @Query("select s from Submission s where s.assignmentId = :assignmentId and s.studentId = :studentId")
     Optional<Submission> findForUpdate(@Param("assignmentId") Long assignmentId, @Param("studentId") String studentId);
 
+    /** The same lock as findForUpdate, for grading. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Submission s where s.id = :id and s.assignmentId = :assignmentId "
+            + "and s.status = lk.nexora.assessment.model.SubmissionStatus.SUBMITTED")
+    Optional<Submission> findSubmittedForUpdate(@Param("id") Long id, @Param("assignmentId") Long assignmentId);
+
     List<Submission> findByAssignmentIdAndStatusOrderBySubmittedAtDesc(Long assignmentId, SubmissionStatus status);
 
     Optional<Submission> findByIdAndAssignmentIdAndStatus(Long id, Long assignmentId, SubmissionStatus status);

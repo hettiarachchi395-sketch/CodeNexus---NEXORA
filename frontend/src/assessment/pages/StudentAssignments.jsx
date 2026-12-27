@@ -9,6 +9,7 @@ const STATES = {
   NOT_STARTED: ["Not started", "bg-[#E3E9FD] text-[#3148C4]", "Start"],
   DRAFT: ["Draft saved", "bg-[#FFE2BC] text-[#7A4200]", "Continue"],
   SUBMITTED: ["Submitted", "bg-[#DDF5E9] text-[#0F6B47]", "View"],
+  GRADED: ["Graded", "bg-[#DDF5E9] text-[#0F6B47]", "View"],
   CLOSED: ["Closed", "bg-[#FCE8EC] text-[#A81F3A]", "View"],
 };
 
@@ -46,7 +47,8 @@ export default function StudentAssignments() {
                   </span>
                 </div>
                 <p className="muted mt-1">
-                  {a.courseName}, {a.totalMarks} marks, due {formatDue(a.deadline)}
+                  {a.courseName}, {a.earnedMarks == null ? "" : `${a.earnedMarks} of `}
+                  {a.totalMarks} marks, due {formatDue(a.deadline)}
                 </p>
               </div>
               <Link

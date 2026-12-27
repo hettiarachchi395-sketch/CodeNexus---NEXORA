@@ -1,21 +1,27 @@
 package lk.nexora.assessment.api;
 
+import lk.nexora.assessment.dto.GradeRequest;
+import lk.nexora.assessment.dto.GradeResponse;
 import lk.nexora.assessment.dto.SubmissionResponse;
+import lk.nexora.assessment.service.GradeService;
 import lk.nexora.assessment.service.SubmissionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** Read only: there is no grading yet. */
+/** Submitted work of the instructor's own assignments, and its grade. */
 @RestController
 @RequestMapping("/api/assessment/instructor/assignments/{assignmentId}/submissions")
 public class InstructorSubmissionController {
 
     private final SubmissionService service;
 
-    public InstructorSubmissionController(SubmissionService service) {
+    private final GradeService grades;
+
+    public InstructorSubmissionController(SubmissionService service, GradeService grades) {
         this.service = service;
+        this.grades = grades;
     }
 
     @GetMapping
@@ -31,5 +37,11 @@ public class InstructorSubmissionController {
     @GetMapping("/{submissionId}/media")
     public ResponseEntity<byte[]> media(@PathVariable Long assignmentId, @PathVariable Long submissionId) {
         return MediaDownload.response(service.submissionMedia(assignmentId, submissionId));
+    }
+
+    @PutMapping("/{submissionId}/grade")
+    public GradeResponse grade(@PathVariable Long assignmentId, @PathVariable Long submissionId,
+                               @RequestBody GradeRequest request) {
+        return grades.save(assignmentId, submissionId, request);
     }
 }

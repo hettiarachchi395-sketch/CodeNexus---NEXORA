@@ -19,6 +19,7 @@ const STATUS_STYLES = {
   "In progress": "bg-[#FFE2BC] text-[#7A4200]",
   "Draft saved": "bg-[#FFE2BC] text-[#7A4200]",
   Submitted: "bg-[#E3E9FD] text-[#3148C4]",
+  Graded: "bg-[#DDF5E9] text-[#0F6B47]",
   Closed: "bg-[#FCE8EC] text-[#A81F3A]",
 };
 

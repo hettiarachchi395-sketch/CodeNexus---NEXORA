@@ -16,11 +16,11 @@ async function request(path, method = "GET", body) {
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(
+    const message =
       typeof data?.error === "string" && response.status < 500
         ? data.error
-        : "The server had a problem. Check that the backend is running.",
-    );
+        : "The server had a problem. Check that the backend is running.";
+    throw Object.assign(new Error(message), { status: response.status });
   }
   return data;
 }
@@ -37,3 +37,5 @@ export const getAssignment = (id) => request(`/assignments/${encodeURIComponent(
 export const createAssignment = (assignment) => request("/assignments", "POST", assignment);
 export const updateAssignment = (id, assignment) => request(`/assignments/${id}`, "PUT", assignment);
 export const publishAssignment = (id) => request(`/assignments/${id}/publish`, "POST");
+export const saveGrade = (id, submissionId, grade) =>
+  request(`/assignments/${encodeURIComponent(id)}/submissions/${submissionId}/grade`, "PUT", grade);

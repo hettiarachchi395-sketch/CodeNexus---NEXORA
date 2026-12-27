@@ -30,7 +30,17 @@ public record StudentAssignmentResponse(
             String code,
             String explanation,
             SubmissionResponse.MediaInfo media,
-            Instant submittedAt
+            Instant submittedAt,
+            /** Only a published grade for exactly this work. */
+            Grade grade,
+            /** A published grade was hidden because the student submitted again. */
+            boolean regrading
     ) {
+    }
+
+    public record Grade(List<GradedPart> parts, int total, String feedback) {
+    }
+
+    public record GradedPart(String name, Integer earned, Integer marks) {
     }
 }

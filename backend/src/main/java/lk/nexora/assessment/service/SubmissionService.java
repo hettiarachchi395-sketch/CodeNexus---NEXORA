@@ -1,11 +1,13 @@
 package lk.nexora.assessment.service;
 
+import lk.nexora.assessment.dto.GradeResponse;
 import lk.nexora.assessment.dto.StudentAssignmentResponse;
 import lk.nexora.assessment.dto.StudentAssignmentSummary;
 import lk.nexora.assessment.dto.StudentAssignmentSummary.State;
 import lk.nexora.assessment.dto.SubmissionResponse;
 import lk.nexora.assessment.model.*;
 import lk.nexora.assessment.repo.AssignmentRepo;
+import lk.nexora.assessment.repo.GradeRepo;
 import lk.nexora.assessment.repo.SubmissionMediaRepo;
 import lk.nexora.assessment.repo.SubmissionRepo;
 import lk.nexora.assessment.user.CurrentUserProvider;
@@ -42,15 +44,18 @@ public class SubmissionService {
     private final CourseRepo courses;
     private final StudentRepo students;
     private final CurrentUserProvider currentUser;
+    private final GradeRepo grades;
 
     public SubmissionService(AssignmentRepo assignments, SubmissionRepo submissions, SubmissionMediaRepo media,
-                             CourseRepo courses, StudentRepo students, CurrentUserProvider currentUser) {
+                             CourseRepo courses, StudentRepo students, CurrentUserProvider currentUser,
+                             GradeRepo grades) {
         this.assignments = assignments;
         this.submissions = submissions;
         this.media = media;
         this.courses = courses;
         this.students = students;
         this.currentUser = currentUser;
+        this.grades = grades;
     }
 
     // ---- Student ----
@@ -65,10 +70,17 @@ public class SubmissionService {
         Map<Long, Submission> mine = submissions.findByStudentId(studentId).stream()
                 .collect(Collectors.toMap(s -> s.assignmentId, Function.identity()));
 
+        Map<Long, Grade> myGrades = gradesOf(mine.values());
+
         return assignments.findByStatusOrderByDeadlineAsc(AssignmentStatus.PUBLISHED).stream()
-                .map(a -> new StudentAssignmentSummary(a.id, a.title,
-                        courseNames.getOrDefault(a.courseId, a.courseId), a.totalMarks(), a.deadline,
-                        state(a, mine.get(a.id), now)))
+                .map(a -> {
+                    Submission s = mine.get(a.id);
+                    Grade grade = s == null ? null : myGrades.get(s.id);
+                    boolean graded = grade != null && grade.isVisibleFor(s);
+                    return new StudentAssignmentSummary(a.id, a.title,
+                            courseNames.getOrDefault(a.courseId, a.courseId), a.totalMarks(), a.deadline,
+                            graded ? State.GRADED : state(a, s, now), graded ? grade.total() : null);
+                })
                 .toList();
     }
 
@@ -128,9 +140,18 @@ public class SubmissionService {
     @Transactional(readOnly = true)
     public List<SubmissionResponse.Row> submitted(Long assignmentId) {
         requireMine(assignmentId);
-        return submissions
-                .findByAssignmentIdAndStatusOrderBySubmittedAtDesc(assignmentId, SubmissionStatus.SUBMITTED).stream()
-                .map(s -> new SubmissionResponse.Row(s.id, studentName(s.studentId), s.submittedAt))
+        List<Submission> work = submissions
+                .findByAssignmentIdAndStatusOrderBySubmittedAtDesc(assignmentId, SubmissionStatus.SUBMITTED);
+        Map<Long, Grade> given = gradesOf(work);
+        return work.stream()
+                .map(s -> {
+                    Grade grade = given.get(s.id);
+                    GradeResponse.State state = GradeResponse.state(grade, s);
+                    // An outdated total belongs to other work, so it is not shown in the list.
+                    Integer total = state == GradeResponse.State.DRAFT || state == GradeResponse.State.PUBLISHED
+                            ? grade.total() : null;
+                    return new SubmissionResponse.Row(s.id, studentName(s.studentId), s.submittedAt, state, total);
+                })
                 .toList();
     }
 
@@ -138,7 +159,8 @@ public class SubmissionService {
     public SubmissionResponse submission(Long assignmentId, Long submissionId) {
         Submission s = findSubmitted(assignmentId, submissionId);
         return new SubmissionResponse(s.id, studentName(s.studentId), s.submittedAt, s.code, s.explanation,
-                SubmissionResponse.MediaInfo.from(s));
+                SubmissionResponse.MediaInfo.from(s),
+                grades.findBySubmissionId(s.id).map(g -> GradeResponse.from(g, s)).orElse(null));
     }
 
     @Transactional(readOnly = true)
@@ -223,14 +245,33 @@ public class SubmissionService {
 
     private StudentAssignmentResponse view(Assignment a, Submission s) {
         String courseName = courses.findById(a.courseId).map(c -> c.name).orElse(a.courseId);
-        StudentAssignmentResponse.Work work = s == null ? null : new StudentAssignmentResponse.Work(
-                s.status, s.code, s.explanation, SubmissionResponse.MediaInfo.from(s), s.submittedAt);
+        StudentAssignmentResponse.Work work = s == null ? null : work(a, s);
         return new StudentAssignmentResponse(a.id, a.title, courseName, a.instructions, a.deadline, a.totalMarks(),
                 a.needsCode, a.codeLanguage, a.needsExplanation, a.needsMedia,
                 a.parts.stream()
                         .map(p -> new StudentAssignmentResponse.PartItem(p.name, p.description, p.marks))
                         .toList(),
                 Instant.now().isBefore(a.deadline), work);
+    }
+
+    private StudentAssignmentResponse.Work work(Assignment a, Submission s) {
+        Grade grade = grades.findBySubmissionId(s.id).orElse(null);
+        boolean visible = grade != null && grade.isVisibleFor(s);
+        boolean regrading = grade != null && grade.publishedAt != null && !grade.isFor(s);
+        return new StudentAssignmentResponse.Work(s.status, s.code, s.explanation,
+                SubmissionResponse.MediaInfo.from(s), s.submittedAt, visible ? gradeView(a, grade) : null,
+                regrading);
+    }
+
+    private static StudentAssignmentResponse.Grade gradeView(Assignment a, Grade grade) {
+        return new StudentAssignmentResponse.Grade(a.parts.stream()
+                .map(p -> new StudentAssignmentResponse.GradedPart(p.name, grade.marks.get(p.id), p.marks))
+                .toList(), grade.total(), grade.feedback);
+    }
+
+    private Map<Long, Grade> gradesOf(Collection<Submission> work) {
+        return grades.findBySubmissionIdIn(work.stream().map(s -> s.id).toList()).stream()
+                .collect(Collectors.toMap(g -> g.submissionId, Function.identity()));
     }
 
     private static void requireOpen(Assignment assignment) {

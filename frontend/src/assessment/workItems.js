@@ -18,6 +18,7 @@ const ASSIGNMENT_STATES = {
   NOT_STARTED: { group: "todo", status: "To do", action: "Start" },
   DRAFT: { group: "todo", status: "Draft saved", action: "Continue" },
   SUBMITTED: { group: "submitted", status: "Submitted", action: "View" },
+  GRADED: { group: "submitted", status: "Graded", action: "View" },
   CLOSED: { group: "closed", status: "Closed", action: "View" },
 };
 
@@ -46,7 +47,10 @@ export const assignmentToWorkItem = (assignment) => ({
   title: assignment.title,
   course: assignment.courseName,
   dueAt: assignment.deadline,
-  marks: `${assignment.totalMarks} marks`,
+  marks:
+    assignment.earnedMarks == null
+      ? `${assignment.totalMarks} marks`
+      : `${assignment.earnedMarks} of ${assignment.totalMarks} marks`,
   details: `${assignment.courseName}. Assignment, ${assignment.totalMarks} marks`,
   path: `/student/assignments/${assignment.id}`,
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Card, Section } from "../../components/ui.jsx";
+import GradeCard from "../components/GradeCard.jsx";
 import Message from "../components/Message.jsx";
 import ReviewWork from "../components/ReviewWork.jsx";
 import WorkForm from "../components/WorkForm.jsx";
@@ -100,6 +101,10 @@ function Submission({ id }) {
   const work = assignment.work;
   const submitted = work?.status === "SUBMITTED";
   const media = work?.media ?? null;
+  const grade = work?.grade ?? null;
+  const gradeWarning = grade && assignment.open && (
+    <Message>If you replace your work, your marks are removed until it is graded again.</Message>
+  );
   const checks = [
     assignment.needsCode && ["Code", form.code.trim() !== ""],
     assignment.needsExplanation && ["Explanation", form.explanation.trim().length >= MIN_EXPLANATION],
@@ -145,6 +150,7 @@ function Submission({ id }) {
 
       {step === 1 && (
         <div className="flex flex-wrap items-start gap-5">
+          {grade && <GradeCard grade={grade} totalMarks={assignment.totalMarks} />}
           <Card className="min-w-0 flex-[2_1_480px] space-y-3.5">
             <p className="whitespace-pre-wrap break-words">{assignment.instructions}</p>
             {assignment.parts.map((part, index) => (
@@ -166,6 +172,8 @@ function Submission({ id }) {
             </ul>
             {submitted && <Message type="good">Submitted {formatDue(work.submittedAt)}.</Message>}
             {!assignment.open && <Message>The deadline has passed, so work can no longer change.</Message>}
+            {work?.regrading && <Message>Your new work is waiting to be graded.</Message>}
+            {gradeWarning}
             {assignment.open && (
               <button type="button" className="btn" onClick={() => go(2)}>
                 {submitted ? "Replace my work" : work ? "Continue submission" : "Start submission"}
@@ -207,6 +215,7 @@ function Submission({ id }) {
             {submitted && (
               <p className="text-[13px] text-[#5F6B8C]">Your earlier submission stays until you submit again.</p>
             )}
+            {gradeWarning}
             {error && <Message>{error}</Message>}
             {saved && <Message type="good">{saved}</Message>}
             <button type="button" className="btn" disabled={!ready || busy !== ""} onClick={() => go(3)}>
@@ -237,6 +246,7 @@ function Submission({ id }) {
             />
             This is my own work.
           </label>
+          {gradeWarning}
           {error && <Message>{error}</Message>}
           <div className="flex flex-wrap gap-3">
             <button type="button" className="btn-light" disabled={busy !== ""} onClick={() => go(2)}>

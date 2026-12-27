@@ -11,7 +11,8 @@ public record SubmissionResponse(
         Instant submittedAt,
         String code,
         String explanation,
-        MediaInfo media
+        MediaInfo media,
+        GradeResponse grade
 ) {
     /** About the file only. The bytes are downloaded separately. */
     public record MediaInfo(String name, String type, long size) {
@@ -21,6 +22,7 @@ public record SubmissionResponse(
     }
 
     /** One line in the instructor's list. */
-    public record Row(Long id, String studentName, Instant submittedAt) {
+    public record Row(Long id, String studentName, Instant submittedAt, GradeResponse.State gradeState,
+                      Integer total) {
     }
 }

@@ -9,12 +9,14 @@ public record StudentAssignmentSummary(
         String courseName,
         int totalMarks,
         Instant deadline,
-        State state
+        State state,
+        Integer earnedMarks
 ) {
     public enum State {
         NOT_STARTED,
         DRAFT,
         SUBMITTED,
+        GRADED,
         CLOSED
     }
 }
