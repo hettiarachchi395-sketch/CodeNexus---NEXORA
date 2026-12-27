@@ -84,11 +84,11 @@ class QuizApiTest {
     void ignoresStatusAndInstructorFromTheBrowser() throws Exception {
         Map<String, Object> quiz = fullQuiz();
         quiz.put("status", "PUBLISHED");
-        quiz.put("instructorId", 999);
+        quiz.put("instructorId", "INS999");
 
         JsonNode created = create(quiz);
 
-        // Opening it as the demo instructor proves that instructor 999 was ignored.
+        // Opening it as the demo instructor proves that instructor INS999 was ignored.
         asInstructor(get(path(created))).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DRAFT"));
     }
 
@@ -198,7 +198,7 @@ class QuizApiTest {
 
     @Test
     void instructorsCannotOpenEachOthersQuizzes() throws Exception {
-        Quiz other = new Quiz(999L);
+        Quiz other = new Quiz("INS999");
         other.title = "Someone else's quiz";
         other.courseId = "python";
         Long id = quizzes.save(other).id;

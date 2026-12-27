@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AttemptApiTest {
 
     private static final String STUDENT = "/api/assessment/student/quizzes";
-    private static final Long STUDENT_ID = 4L;
+    private static final String STUDENT_ID = "STU004";
 
     @Autowired
     MockMvc mvc;

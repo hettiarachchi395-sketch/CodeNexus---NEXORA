@@ -20,7 +20,7 @@ public class LeaderboardService {
         this.awards = awards;
     }
 
-    public record Rank(Long studentId, String name, long xp, int rank, boolean isMe) {
+    public record Rank(String studentId, String name, long xp, int rank, boolean isMe) {
     }
 
     public record CourseLeaderboard(
@@ -38,7 +38,7 @@ public class LeaderboardService {
     public record QuizResult(
             String attemptId,
             String courseId,
-            Long studentId,
+            String studentId,
             int correctAnswers,
             int totalQuestions
     ) {
@@ -48,11 +48,11 @@ public class LeaderboardService {
     }
 
     @Transactional(readOnly = true)
-    public CourseLeaderboard get(String courseId, long viewer) {
+    public CourseLeaderboard get(String courseId, String viewer) {
         Course course = courses.findById(courseId)
                 .orElseThrow(() -> new NoSuchElementException("Unknown course"));
 
-        Map<Long, Long> totals = new HashMap<>();
+        Map<String, Long> totals = new HashMap<>();
         for (var total : awards.totals(courseId)) {
             totals.put(total.getStudentId(), total.getXp());
         }
@@ -80,7 +80,7 @@ public class LeaderboardService {
                 lastXp = xp;
             }
 
-            boolean isMe = student.id == viewer;
+            boolean isMe = student.id.equals(viewer);
             if (isMe) {
                 myRank = actualRank;
                 myXp = xp;
@@ -93,7 +93,7 @@ public class LeaderboardService {
     }
 
     @Transactional(readOnly = true)
-    public List<CourseSummary> summaries(long viewer) {
+    public List<CourseSummary> summaries(String viewer) {
         return courses.findAll().stream()
                 .sorted(Comparator.comparing(course ->
                         List.of("robotics", "python", "circuits", "cpp", "iot", "blockly")

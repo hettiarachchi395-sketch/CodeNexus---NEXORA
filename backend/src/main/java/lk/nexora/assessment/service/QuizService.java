@@ -55,7 +55,7 @@ public class QuizService {
 
     @Transactional(readOnly = true)
     public List<QuizSummary> myQuizzes() {
-        Long instructorId = requireRole(Role.INSTRUCTOR);
+        String instructorId = requireRole(Role.INSTRUCTOR);
         Map<String, String> courseNames = courses.findAll().stream()
                 .collect(Collectors.toMap(c -> c.id, c -> c.name));
         return quizzes.findByInstructorIdOrderByUpdatedAtDesc(instructorId).stream()
@@ -113,7 +113,7 @@ public class QuizService {
 
     // ---- Rules ----
 
-    private Long requireRole(Role role) {
+    private String requireRole(Role role) {
         var user = currentUser.get();
         if (user.role() != role) {
             throw new AssessmentException(HttpStatus.FORBIDDEN, "You are not allowed to do this.");

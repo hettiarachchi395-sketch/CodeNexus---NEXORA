@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AssignmentRepo extends JpaRepository<Assignment, Long> {
-    List<Assignment> findByInstructorIdOrderByUpdatedAtDesc(Long instructorId);
+    List<Assignment> findByInstructorIdOrderByUpdatedAtDesc(String instructorId);
 
-    Optional<Assignment> findByIdAndInstructorId(Long id, Long instructorId);
+    Optional<Assignment> findByIdAndInstructorId(Long id, String instructorId);
 
     Optional<Assignment> findByIdAndStatus(Long id, AssignmentStatus status);
 

@@ -20,8 +20,8 @@ public class Quiz {
     @Column(name = "course_id", nullable = false)
     public String courseId;
 
-    @Column(name = "instructor_id", nullable = false, updatable = false)
-    public Long instructorId;
+    @Column(name = "instructor_id", nullable = false, updatable = false, length = 100)
+    public String instructorId;
 
     @Column(name = "time_limit_minutes")
     public Integer timeLimitMinutes;
@@ -54,7 +54,7 @@ public class Quiz {
     protected Quiz() {
     }
 
-    public Quiz(Long instructorId) {
+    public Quiz(String instructorId) {
         this.instructorId = instructorId;
     }
 

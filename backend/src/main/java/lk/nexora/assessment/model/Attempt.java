@@ -19,8 +19,8 @@ public class Attempt {
     @Column(name = "quiz_id", nullable = false, updatable = false)
     public Long quizId;
 
-    @Column(name = "student_id", nullable = false, updatable = false)
-    public Long studentId;
+    @Column(name = "student_id", nullable = false, updatable = false, length = 100)
+    public String studentId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -52,7 +52,7 @@ public class Attempt {
     protected Attempt() {
     }
 
-    public Attempt(Long quizId, Long studentId, Instant startedAt, Instant expiresAt) {
+    public Attempt(Long quizId, String studentId, Instant startedAt, Instant expiresAt) {
         this.quizId = quizId;
         this.studentId = studentId;
         this.startedAt = startedAt;

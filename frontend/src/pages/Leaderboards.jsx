@@ -74,7 +74,7 @@ export function Leaderboard() {
     try {
       const result = await submitDemoResult({
         courseId: id,
-        studentId: 4,
+        studentId: "STU004",
         attemptId: attempt,
         correctAnswers: Number(correct),
         totalQuestions: 5,

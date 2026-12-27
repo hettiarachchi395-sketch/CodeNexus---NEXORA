@@ -42,7 +42,7 @@ public class AssignmentService {
 
     @Transactional(readOnly = true)
     public List<AssignmentSummary> myAssignments() {
-        Long instructorId = requireInstructor();
+        String instructorId = requireInstructor();
         Map<String, String> courseNames = courses.findAll().stream()
                 .collect(Collectors.toMap(c -> c.id, c -> c.name));
         return assignments.findByInstructorIdOrderByUpdatedAtDesc(instructorId).stream()
@@ -89,7 +89,7 @@ public class AssignmentService {
 
     // ---- Rules ----
 
-    private Long requireInstructor() {
+    private String requireInstructor() {
         var user = currentUser.get();
         if (user.role() != Role.INSTRUCTOR) {
             throw new AssessmentException(HttpStatus.FORBIDDEN, "You are not allowed to do this.");

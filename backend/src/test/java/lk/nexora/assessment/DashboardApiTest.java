@@ -32,7 +32,7 @@ class DashboardApiTest {
 
     private static final String QUIZZES = "/api/assessment/student/quizzes";
     private static final String SCORES = "/api/assessment/student/topic-scores";
-    private static final Long OTHER_STUDENT_ID = 1L;
+    private static final String OTHER_STUDENT_ID = "STU001";
 
     @Autowired
     MockMvc mvc;
@@ -87,7 +87,7 @@ class DashboardApiTest {
     void aTimedOutAttemptIsSubmittedAndCounted() throws Exception {
         long quiz = publishQuiz("python", 10);
         answer(quiz, 1);
-        Attempt attempt = attempts.findByStudentId(4L).get(0);
+        Attempt attempt = attempts.findByStudentId("STU004").get(0);
         attempt.expiresAt = Instant.now().minusSeconds(60).truncatedTo(ChronoUnit.SECONDS);
         attempts.save(attempt);
 

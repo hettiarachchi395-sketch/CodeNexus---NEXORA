@@ -79,7 +79,7 @@ class AssignmentApiTest {
     void theServerDecidesStatusOwnerAndTotalMarks() throws Exception {
         Map<String, Object> assignment = fullAssignment();
         assignment.put("status", "PUBLISHED");
-        assignment.put("instructorId", 999);
+        assignment.put("instructorId", "INS999");
         assignment.put("totalMarks", 5000);
 
         JsonNode created = create(assignment);
@@ -206,7 +206,7 @@ class AssignmentApiTest {
 
     @Test
     void instructorsCannotOpenEachOthersAssignments() throws Exception {
-        Assignment other = new Assignment(999L);
+        Assignment other = new Assignment("INS999");
         other.title = "Someone else's assignment";
         other.courseId = "python";
         Long id = assignments.save(other).id;

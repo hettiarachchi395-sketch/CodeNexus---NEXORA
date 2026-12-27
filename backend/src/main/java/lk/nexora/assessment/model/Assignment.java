@@ -20,8 +20,8 @@ public class Assignment {
     @Column(name = "course_id", nullable = false)
     public String courseId;
 
-    @Column(name = "instructor_id", nullable = false, updatable = false)
-    public Long instructorId;
+    @Column(name = "instructor_id", nullable = false, updatable = false, length = 100)
+    public String instructorId;
 
     @Column(nullable = false, length = 5000)
     public String instructions = "";
@@ -69,7 +69,7 @@ public class Assignment {
     protected Assignment() {
     }
 
-    public Assignment(Long instructorId) {
+    public Assignment(String instructorId) {
         this.instructorId = instructorId;
     }
 

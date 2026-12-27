@@ -304,14 +304,14 @@ class SubmissionApiTest {
         send(submit(mine).param("explanation", EXPLANATION)).andExpect(status().isOk());
         long myWork = rows(mine).get(0).id;
 
-        Assignment other = new Assignment(999L);
+        Assignment other = new Assignment("INS999");
         other.title = "TEST other instructor";
         other.courseId = "python";
         other.needsExplanation = true;
         other.status = AssignmentStatus.PUBLISHED;
         other.deadline = Instant.now().plus(1, ChronoUnit.DAYS);
         long theirs = assignments.save(other).id;
-        Submission theirWork = new Submission(theirs, 4L);
+        Submission theirWork = new Submission(theirs, "STU004");
         theirWork.status = SubmissionStatus.SUBMITTED;
         theirWork.submittedAt = Instant.now();
         long theirWorkId = submissions.save(theirWork).id;
@@ -328,7 +328,7 @@ class SubmissionApiTest {
     @Test
     void anotherStudentsWorkIsNeverShown() throws Exception {
         long id = publish(false, true, false);
-        Submission other = new Submission(id, 2L);
+        Submission other = new Submission(id, "STU002");
         other.explanation = "TEST work of another student";
         submissions.save(other);
 

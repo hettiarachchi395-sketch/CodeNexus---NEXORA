@@ -11,12 +11,12 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AttemptRepo extends JpaRepository<Attempt, Long> {
-    List<Attempt> findByStudentId(Long studentId);
+    List<Attempt> findByStudentId(String studentId);
 
-    Optional<Attempt> findByQuizIdAndStudentId(Long quizId, Long studentId);
+    Optional<Attempt> findByQuizIdAndStudentId(Long quizId, String studentId);
 
     /** Locks the row until the transaction ends, so two requests cannot mark the same attempt. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Attempt a where a.quizId = :quizId and a.studentId = :studentId")
-    Optional<Attempt> findForUpdate(@Param("quizId") Long quizId, @Param("studentId") Long studentId);
+    Optional<Attempt> findForUpdate(@Param("quizId") Long quizId, @Param("studentId") String studentId);
 }

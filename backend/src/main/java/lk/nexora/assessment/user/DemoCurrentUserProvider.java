@@ -13,9 +13,9 @@ import org.springframework.stereotype.Component;
 public class DemoCurrentUserProvider implements CurrentUserProvider {
 
     public static final String HEADER = "X-Demo-User";
-    public static final Long DEMO_INSTRUCTOR_ID = 100L;
+    public static final String DEMO_INSTRUCTOR_ID = "INS001";
     /** Alex Fernando in SeedData. */
-    public static final Long DEMO_STUDENT_ID = 4L;
+    public static final String DEMO_STUDENT_ID = "STU004";
 
     private final HttpServletRequest request;
 

@@ -53,20 +53,20 @@ public class AttemptService {
 
     // TODO: when Enrollment is merged, show and start only quizzes of the student's courses.
     public List<StudentQuizSummary> list() {
-        Long studentId = requireStudent();
+        String studentId = requireStudent();
         submitOverdue(studentId);
         return transaction.execute(status -> summaries(studentId));
     }
 
     /** Marks per course and topic, added up over this student's submitted quizzes. */
     public TopicScoresResponse topicScores() {
-        Long studentId = requireStudent();
+        String studentId = requireStudent();
         submitOverdue(studentId);
         return transaction.execute(status -> scoresByTopic(studentId));
     }
 
     /** Submits attempts whose time ran out. Each one is locked in its own new transaction. */
-    private void submitOverdue(Long studentId) {
+    private void submitOverdue(String studentId) {
         for (Attempt attempt : attempts.findByStudentId(studentId)) {
             if (isOverdue(attempt, Instant.now()) && quizzes.existsById(attempt.quizId)) {
                 get(attempt.quizId, studentId);
@@ -74,7 +74,7 @@ public class AttemptService {
         }
     }
 
-    private TopicScoresResponse scoresByTopic(Long studentId) {
+    private TopicScoresResponse scoresByTopic(String studentId) {
         Map<String, Map<Long, int[]>> byCourse = new HashMap<>(); // course -> topic id -> {earned, total}
         Map<Long, String> topicNames = new HashMap<>();
         for (Attempt attempt : attempts.findByStudentId(studentId)) {
@@ -106,7 +106,7 @@ public class AttemptService {
         return new TopicScoresResponse(weakTopicPercent, result);
     }
 
-    private List<StudentQuizSummary> summaries(Long studentId) {
+    private List<StudentQuizSummary> summaries(String studentId) {
         Instant now = Instant.now();
         Map<String, String> courseNames = courses.findAll().stream()
                 .collect(Collectors.toMap(c -> c.id, c -> c.name));
@@ -131,7 +131,7 @@ public class AttemptService {
 
     /** Starting again returns the same attempt, so there is only ever one. */
     public AttemptResponse start(Long quizId) {
-        Long studentId = requireStudent();
+        String studentId = requireStudent();
         try {
             return transaction.execute(status -> {
                 Quiz quiz = findPublished(quizId);
@@ -162,7 +162,7 @@ public class AttemptService {
         return get(quizId, requireStudent());
     }
 
-    private AttemptResponse get(Long quizId, Long studentId) {
+    private AttemptResponse get(Long quizId, String studentId) {
         return transaction.execute(status -> {
             Quiz quiz = findPublished(quizId);
             Attempt attempt = lock(quizId, studentId);
@@ -174,7 +174,7 @@ public class AttemptService {
 
     @Transactional
     public void saveAnswer(Long quizId, Long questionId, AnswerRequest request) {
-        Long studentId = requireStudent();
+        String studentId = requireStudent();
         Quiz quiz = findPublished(quizId);
         Attempt attempt = lock(quizId, studentId);
         if (attempt.status == AttemptStatus.SUBMITTED) {
@@ -206,7 +206,7 @@ public class AttemptService {
     /** Submitting again changes nothing and returns the same result. */
     @Transactional
     public ResultResponse submit(Long quizId) {
-        Long studentId = requireStudent();
+        String studentId = requireStudent();
         Quiz quiz = findPublished(quizId);
         Attempt attempt = lock(quizId, studentId);
         if (attempt.status == AttemptStatus.IN_PROGRESS) {
@@ -312,7 +312,7 @@ public class AttemptService {
 
     // ---- Lookups ----
 
-    private Long requireStudent() {
+    private String requireStudent() {
         var user = currentUser.get();
         if (user.role() != Role.STUDENT) {
             throw new AssessmentException(HttpStatus.FORBIDDEN, "You are not allowed to do this.");
@@ -325,7 +325,7 @@ public class AttemptService {
                 .orElseThrow(() -> new AssessmentException(HttpStatus.NOT_FOUND, "Quiz not found."));
     }
 
-    private Attempt lock(Long quizId, Long studentId) {
+    private Attempt lock(Long quizId, String studentId) {
         return attempts.findForUpdate(quizId, studentId)
                 .orElseThrow(() -> new AssessmentException(HttpStatus.NOT_FOUND, "You have not started this quiz."));
     }

@@ -18,8 +18,8 @@ public class Submission {
     @Column(name = "assignment_id", nullable = false, updatable = false)
     public Long assignmentId;
 
-    @Column(name = "student_id", nullable = false, updatable = false)
-    public Long studentId;
+    @Column(name = "student_id", nullable = false, updatable = false, length = 100)
+    public String studentId;
 
     @Column(nullable = false, length = 20000)
     public String code = "";
@@ -54,7 +54,7 @@ public class Submission {
     protected Submission() {
     }
 
-    public Submission(Long assignmentId, Long studentId) {
+    public Submission(Long assignmentId, String studentId) {
         this.assignmentId = assignmentId;
         this.studentId = studentId;
     }

@@ -58,7 +58,7 @@ public class SubmissionService {
     // TODO: when Enrollment is merged, show only assignments of the student's courses.
     @Transactional(readOnly = true)
     public List<StudentAssignmentSummary> list() {
-        Long studentId = require(Role.STUDENT);
+        String studentId = require(Role.STUDENT);
         Instant now = Instant.now();
         Map<String, String> courseNames = courses.findAll().stream()
                 .collect(Collectors.toMap(c -> c.id, c -> c.name));
@@ -74,7 +74,7 @@ public class SubmissionService {
 
     @Transactional(readOnly = true)
     public StudentAssignmentResponse get(Long assignmentId) {
-        Long studentId = require(Role.STUDENT);
+        String studentId = require(Role.STUDENT);
         Assignment assignment = findPublished(assignmentId);
         return view(assignment, submissions.findByAssignmentIdAndStudentId(assignmentId, studentId).orElse(null));
     }
@@ -82,7 +82,7 @@ public class SubmissionService {
     @Transactional
     public StudentAssignmentResponse saveDraft(Long assignmentId, String code, String explanation,
                                                MultipartFile file) {
-        Long studentId = require(Role.STUDENT);
+        String studentId = require(Role.STUDENT);
         Assignment assignment = findPublished(assignmentId);
         requireOpen(assignment);
         Submission submission = submissions.findForUpdate(assignmentId, studentId)
@@ -98,7 +98,7 @@ public class SubmissionService {
     @Transactional
     public StudentAssignmentResponse submit(Long assignmentId, String code, String explanation,
                                             MultipartFile file, boolean ownWork) {
-        Long studentId = require(Role.STUDENT);
+        String studentId = require(Role.STUDENT);
         Assignment assignment = findPublished(assignmentId);
         requireOpen(assignment);
         Submission submission = submissions.findForUpdate(assignmentId, studentId)
@@ -117,7 +117,7 @@ public class SubmissionService {
 
     @Transactional(readOnly = true)
     public Download myMedia(Long assignmentId) {
-        Long studentId = require(Role.STUDENT);
+        String studentId = require(Role.STUDENT);
         findPublished(assignmentId);
         return download(submissions.findByAssignmentIdAndStudentId(assignmentId, studentId)
                 .orElseThrow(SubmissionService::noFile));
@@ -241,7 +241,7 @@ public class SubmissionService {
     }
 
     /** The user id always comes from the server, never from the request. */
-    private Long require(Role role) {
+    private String require(Role role) {
         var user = currentUser.get();
         if (user.role() != role) {
             throw new AssessmentException(HttpStatus.FORBIDDEN, "You are not allowed to do this.");
@@ -274,7 +274,7 @@ public class SubmissionService {
         return new Download(submission.mediaName, submission.mediaType, data);
     }
 
-    private String studentName(Long studentId) {
+    private String studentName(String studentId) {
         return students.findById(studentId).map(s -> s.name).orElse("Student " + studentId);
     }
 
