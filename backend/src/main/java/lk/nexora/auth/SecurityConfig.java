@@ -58,7 +58,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityContextRepository contextRepository,
-            CsrfTokenRepository csrfRepository) throws Exception {
+            CsrfTokenRepository csrfRepository,
+UserAccountRepository userRepository) throws Exception {
 
         http
             .securityMatcher(
@@ -71,6 +72,10 @@ public class SecurityConfig {
 
             .csrf(csrf -> csrf
                 .csrfTokenRepository(csrfRepository))
+                .addFilterBefore(
+    new CredentialVersionFilter(userRepository),
+    CsrfFilter.class
+)
 
             .securityContext(context -> context
                 .securityContextRepository(contextRepository))
@@ -84,7 +89,9 @@ public class SecurityConfig {
         "/api/auth/register/parent",
         "/api/auth/register/student",
         "/api/auth/register/admin",
-        "/api/auth/register/instructor").permitAll()
+        "/api/auth/register/instructor",
+"/api/auth/recovery/password/request",
+"/api/auth/recovery/password/reset").permitAll()
 
     .requestMatchers("/api/parent/**").hasRole("PARENT")
     .requestMatchers("/api/admin/**").hasRole("ADMIN")

@@ -2,7 +2,6 @@ package lk.nexora.auth;
 
 import java.util.Locale;
 
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -28,7 +27,8 @@ public class AccountDetailsService implements UserDetailsService {
         UserAccount account = userRepository
                 .findByUsername(username.toLowerCase(Locale.ROOT))
                 .orElseThrow(() ->
-                        new UsernameNotFoundException("User not found"));
+                    new UsernameNotFoundException("User not found")
+                );
 
         boolean disabled =
                 account.getRole() == Role.INSTRUCTOR
@@ -37,10 +37,6 @@ public class AccountDetailsService implements UserDetailsService {
                     InstructorApplication.Status.APPROVED
                 );
 
-        return User.withUsername(account.getUsername())
-                .password(account.getPasswordHash())
-                .roles(account.getRole().name())
-                .disabled(disabled)
-                .build();
+        return new AccountPrincipal(account, !disabled);
     }
 }

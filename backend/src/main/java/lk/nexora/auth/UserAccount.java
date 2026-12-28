@@ -1,6 +1,7 @@
 package lk.nexora.auth;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 
 @Entity
 @Table(name = "user_accounts")
@@ -22,6 +23,15 @@ public class UserAccount {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+
+    @Column(name = "recovery_email", unique = true, length = 254)
+    private String recoveryEmail;
+
+    @Column(name = "recovery_email_verified_at")
+    private Instant recoveryEmailVerifiedAt;
+
+    @Column(name = "credential_version")
+    private Long credentialVersion;
 
     protected UserAccount() {
     }
@@ -52,5 +62,28 @@ public class UserAccount {
 
     public Role getRole() {
         return role;
+    }
+
+    public String getRecoveryEmail() {
+        return recoveryEmail;
+    }
+
+    public boolean isRecoveryEmailVerified() {
+        return recoveryEmail != null
+                && recoveryEmailVerifiedAt != null;
+    }
+
+    void setVerifiedRecoveryEmail(String email, Instant verifiedAt) {
+        this.recoveryEmail = email;
+        this.recoveryEmailVerifiedAt = verifiedAt;
+    }
+
+    public long getCredentialVersion() {
+        return credentialVersion == null ? 0L : credentialVersion;
+    }
+
+    void changePasswordHash(String encodedPassword) {
+        this.passwordHash = encodedPassword;
+        this.credentialVersion = getCredentialVersion() + 1;
     }
 }
