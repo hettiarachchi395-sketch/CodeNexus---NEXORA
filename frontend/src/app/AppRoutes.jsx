@@ -135,17 +135,22 @@ export default function AppRoutes({
         path="/student/orders"
         element={wrapStudent(<pages.Orders orders={orders} />)}
       />
+            <Route
+        path="/account/profile"
+        element={<pages.UserProfile />}
+      />
+
+      <Route
+        path="/:role/forgot-password"
+        element={<pages.PasswordRecovery />}
+      />
+
       <Route
         path="/student/notifications"
         element={wrapStudent(<pages.Notifications />)}
       />
 
       <Route path="*" element={<Navigate to="/" replace />} />
-    <Route
-  path="/:role/forgot-password"
-  element={<pages.PasswordRecovery />}
-/>
- </Routes>
-
+    </Routes>
   );
 }

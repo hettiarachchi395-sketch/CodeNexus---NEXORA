@@ -13,6 +13,7 @@ import {
   Shapes,
   ShoppingBag,
   Trophy,
+  User,
   UserPlus,
   Video,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ export const guestNavigation = [
 
 export const studentNavigation = [
   ['/student', 'Overview', Home],
+    ['/account/profile', 'My Profile', User],
   ['/student/courses', 'Explore courses', BookOpen],
   ['/student/learning', 'My learning', GraduationCap],
   ['/student/live', 'Live classroom', Video],

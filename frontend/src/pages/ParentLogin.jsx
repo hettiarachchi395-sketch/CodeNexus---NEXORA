@@ -142,11 +142,19 @@ function ParentLogin() {
                 </p>
               )}
 
-              {success && (
-                <p role="status" style={{ color: 'green' }}>
-                  {success}
-                </p>
-              )}
+             {success && (
+  <>
+    <p role="status" style={{ color: 'green' }}>
+      {success}
+    </p>
+
+    <p className="signin-text">
+      <Link to="/account/profile">
+        Open My Profile &#8594;
+      </Link>
+    </p>
+  </>
+)}
 
               <button
                 className="create-button"

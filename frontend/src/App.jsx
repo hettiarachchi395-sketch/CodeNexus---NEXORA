@@ -1,5 +1,6 @@
 
 import PasswordRecovery from './pages/PasswordRecovery.jsx';
+import UserProfile from './pages/UserProfile.jsx';
 import InstructorApprovals from "./pages/InstructorApprovals.jsx";
 import InstructorRegister from "./pages/InstructorRegister.jsx";
 import InstructorLogin from "./pages/InstructorLogin.jsx";
@@ -36,7 +37,7 @@ import { authPost } from "./app/authApi.js";
  import Checkout from "./pages/Checkout.jsx";
  import Orders from "./pages/Orders.jsx";
  import Notifications from "./pages/Notifications.jsx";
- 
+
  const pages = {
    GuestHome,
    Catalog,
@@ -69,8 +70,10 @@ import { authPost } from "./app/authApi.js";
    Checkout,
    Orders,
    Notifications,
+
+UserProfile,
  };
- 
+
  export default function App() {
 
   const navigate = useNavigate();

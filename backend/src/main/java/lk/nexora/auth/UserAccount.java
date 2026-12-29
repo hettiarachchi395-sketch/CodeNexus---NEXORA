@@ -51,7 +51,9 @@ public class UserAccount {
     public String getFullName() {
         return fullName;
     }
-
+void updateFullName(String fullName) {
+    this.fullName = fullName;
+}
     public String getUsername() {
         return username;
     }

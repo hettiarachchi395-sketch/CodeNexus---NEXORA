@@ -196,6 +196,11 @@ export default function InstructorApprovals() {
             </div>
 
           ))}
+          <p className="signin-text">
+  <Link to="/account/profile">
+    My Profile &#8594;
+  </Link>
+</p>
 
           <p className="signin-text">
             <Link to="/admin/login">Back to Admin Login</Link>
