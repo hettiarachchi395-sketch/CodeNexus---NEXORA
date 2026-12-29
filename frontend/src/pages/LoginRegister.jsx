@@ -198,6 +198,16 @@ export default function LoginRegister({ mode, onLogin }) {
                 : "Sign in as student"}{" "}
               <ArrowRight size={16} />
             </button>
+            {mode === "login" && (
+  <p className="text-sm">
+    <Link
+      className="font-semibold text-nblue"
+      to="/student/forgot-password"
+    >
+      Forgot password?
+    </Link>
+  </p>
+)}
             <p className="muted">
               {mode === "register" ? (
                 <>

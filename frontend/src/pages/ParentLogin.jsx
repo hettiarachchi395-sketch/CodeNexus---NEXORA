@@ -163,9 +163,9 @@ function ParentLogin() {
                 </Link>
               </p>
 
-              <button type="button" disabled>
-                Forgot password?
-              </button>
+              <Link to="/parent/forgot-password">
+  Forgot password?
+</Link>
 
             </form>
 

@@ -1,5 +1,5 @@
 
-
+import PasswordRecovery from './pages/PasswordRecovery.jsx';
 import InstructorApprovals from "./pages/InstructorApprovals.jsx";
 import InstructorRegister from "./pages/InstructorRegister.jsx";
 import InstructorLogin from "./pages/InstructorLogin.jsx";
@@ -45,6 +45,7 @@ import { authPost } from "./app/authApi.js";
    AdminRegister,
    AdminLogin,
    InstructorApprovals,
+   PasswordRecovery,
   InstructorRegister,
    InstructorLogin,
     ParentLogin,

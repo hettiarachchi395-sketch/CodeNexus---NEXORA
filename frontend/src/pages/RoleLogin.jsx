@@ -181,9 +181,9 @@ setSuccess(`${title} login successful!`);
                 </Link>
               </p>
 
-              <button type="button" disabled>
-                Forgot password?
-              </button>
+             <Link to={`/${role.toLowerCase()}/forgot-password`}>
+                   Forgot password?
+                  </Link>
 
             </form>
 
