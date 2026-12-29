@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authPost } from '../app/authApi.js';
 import './ParentRegister.css';
-
+import PasswordField from '../components/PasswordField.jsx';
 function AdminRegister() {
 
   const navigate = useNavigate();
-
+const [confirmPassword, setConfirmPassword] = useState('');
   const [formData, setFormData] = useState({
     fullName: '',
     invitationCode: '',
@@ -30,6 +30,10 @@ function AdminRegister() {
 
     setError('');
     setSuccess('');
+    if (formData.password !== confirmPassword) {
+  setError('Passwords do not match.');
+  return;
+}
     setLoading(true);
 
     try {
@@ -162,10 +166,10 @@ function AdminRegister() {
 
               <label htmlFor="password">Password</label>
 
-              <input
+             <PasswordField
                 id="password"
                 name="password"
-                type="password"
+
                 placeholder="Create password"
                 value={formData.password}
                 onChange={handleChange}
@@ -173,6 +177,31 @@ function AdminRegister() {
                 minLength={15}
                 required
               />
+              <label htmlFor="confirmPassword">
+  Retype your password
+</label>
+
+<PasswordField
+  id="confirmPassword"
+  value={confirmPassword}
+  onChange={(e) => setConfirmPassword(e.target.value)}
+  placeholder="Confirm password"
+  autoComplete="new-password"
+  required
+/>
+
+{confirmPassword && (
+  <p style={{
+    fontSize: '12px',
+    color: formData.password === confirmPassword
+      ? '#169b76'
+      : '#bc3156'
+  }}>
+    {formData.password === confirmPassword
+      ? 'Passwords match'
+      : 'Passwords do not match'}
+  </p>
+)}
 
               {error && (
                 <p role="alert" style={{ color: 'red' }}>

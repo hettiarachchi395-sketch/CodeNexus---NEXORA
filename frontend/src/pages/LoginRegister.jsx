@@ -10,7 +10,7 @@ import { COURSES } from "../data/courses.js";
 import { ASSIGNMENTS, QUIZ, DEFAULT_CODES, VIDEOS, INITIAL_ORDERS } from "../data/appData.js";
 const { ArrowRight, AlertTriangle, Bell, BookOpen, Brain, CalendarDays, Camera, CameraOff, CheckCircle, CheckCircle2, ChevronRight, ClipboardList, Code2, Download, ExternalLink, FileText, Filter, GraduationCap, Hand, Home, LogIn, LogOut, MapPin, Menu, Mic, MicOff, Monitor, Package, Play, PlayCircle, Plus, RotateCcw, Search, Send, Shapes, ShoppingBag, ShoppingCart, ShieldCheck, Sparkles, Star, Trash2, Trophy, Upload, User, UserPlus, Video, X, Clock } = Icons;
 const money = (n) => "LKR " + Number(n).toLocaleString("en-LK");
-
+import PasswordField from '../components/PasswordField.jsx';
 
 export default function LoginRegister({ mode, onLogin }) {
   const nav = useNavigate(),
@@ -154,28 +154,38 @@ export default function LoginRegister({ mode, onLogin }) {
                 placeholder="Choose username"
               />
             </label>
-            <label className="block text-sm font-semibold">
-              Password
-              <input
-                type="password"
-                className="field mt-2"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Your password"
-              />
-            </label>
+            <div className="text-sm font-semibold">
+  <label htmlFor="studentPassword">Password</label>
+
+  <PasswordField
+    id="studentPassword"
+    className="field"
+    wrapperClassName="mt-2"
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    placeholder="Your password"
+    autoComplete={mode === "register" ? "new-password" : "current-password"}
+    required
+  />
+</div>
             {mode === "register" && (
               <>
-                <label className="block text-sm font-semibold">
-                  Retype your password
-                  <input
-                    type="password"
-                    className="field mt-2"
-                    value={confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
-                    placeholder="Confirm password"
-                  />
-                </label>
+             <div className="text-sm font-semibold">
+  <label htmlFor="studentConfirm">
+    Retype your password
+  </label>
+
+  <PasswordField
+    id="studentConfirm"
+    className="field"
+    wrapperClassName="mt-2"
+    value={confirm}
+    onChange={(e) => setConfirm(e.target.value)}
+    placeholder="Confirm password"
+    autoComplete="new-password"
+    required
+  />
+</div>
                 <label className="block text-sm font-semibold">
                   Parent's full name
                   <input

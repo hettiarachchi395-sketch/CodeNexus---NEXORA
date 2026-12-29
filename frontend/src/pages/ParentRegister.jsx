@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom';
 import { authPost } from '../app/authApi.js';
 import './ParentRegister.css';
 import { useState } from 'react';
+import PasswordField from '../components/PasswordField.jsx';
 function ParentRegister() {
-
+const [confirmPassword, setConfirmPassword] = useState('');
     const [formData, setFormData] = useState({
   parentName: '',
   username: '',
@@ -18,6 +19,10 @@ const handleChange = (e) => {
 };
 const handleSubmit = async (e) => {
   e.preventDefault();
+  if (formData.password !== confirmPassword) {
+  alert('Passwords do not match.');
+  return;
+}
 
   try {
     const response = await authPost(
@@ -102,9 +107,9 @@ const handleSubmit = async (e) => {
 />
 
               <label htmlFor="password">Password</label>
-              <input
+              <PasswordField
   id="password"
-  type="password"
+
   name="password"
   value={formData.password}
   onChange={handleChange}
@@ -112,6 +117,31 @@ const handleSubmit = async (e) => {
   minLength={8}
   required
 />
+<label htmlFor="confirmPassword">
+  Retype your password
+</label>
+
+<PasswordField
+  id="confirmPassword"
+  value={confirmPassword}
+  onChange={(e) => setConfirmPassword(e.target.value)}
+  placeholder="Confirm password"
+  autoComplete="new-password"
+  required
+/>
+
+{confirmPassword && (
+  <p style={{
+    fontSize: '12px',
+    color: formData.password === confirmPassword
+      ? '#169b76'
+      : '#bc3156'
+  }}>
+    {formData.password === confirmPassword
+      ? 'Passwords match'
+      : 'Passwords do not match'}
+  </p>
+)}
 
               <label htmlFor="child-name">
                 Child's full name

@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authPost } from '../app/authApi.js';
 import './ParentRegister.css';
+import PasswordField from '../components/PasswordField.jsx';
 
 function InstructorRegister() {
 
   const navigate = useNavigate();
-
+const [confirmPassword, setConfirmPassword] = useState('');
   const [formData, setFormData] = useState({
     fullName: '',
     username: '',
@@ -30,6 +31,10 @@ function InstructorRegister() {
 
     setError('');
     setSuccess('');
+    if (formData.password !== confirmPassword) {
+  setError('Passwords do not match.');
+  return;
+}
 
     if (
       [...formData.password].length < 15 ||
@@ -159,10 +164,10 @@ function InstructorRegister() {
 
               <label htmlFor="password">Password</label>
 
-              <input
+              <PasswordField
                 id="password"
                 name="password"
-                type="password"
+
                 placeholder="Create password (15+ characters)"
                 value={formData.password}
                 onChange={handleChange}
@@ -170,6 +175,31 @@ function InstructorRegister() {
                 minLength={15}
                 required
               />
+              <label htmlFor="confirmPassword">
+  Retype your password
+</label>
+
+<PasswordField
+  id="confirmPassword"
+  value={confirmPassword}
+  onChange={(e) => setConfirmPassword(e.target.value)}
+  placeholder="Confirm password"
+  autoComplete="new-password"
+  required
+/>
+
+{confirmPassword && (
+  <p style={{
+    fontSize: '12px',
+    color: formData.password === confirmPassword
+      ? '#169b76'
+      : '#bc3156'
+  }}>
+    {formData.password === confirmPassword
+      ? 'Passwords match'
+      : 'Passwords do not match'}
+  </p>
+)}
 
               <label htmlFor="specialization">
                 Teaching specialization
