@@ -16,13 +16,13 @@ export default function Submitted() {
   return (
     <Section
       title="Assignment submitted successfully!"
-      subtitle="Submission receipt Ãƒâ€šÃ‚Â· Demo mode"
+      subtitle="Submission receipt - Demo mode"
     >
       <Card>
         <CheckCircle2 className="mb-4 text-emerald-600" size={55} />
         <h3 className="panel-title">Submission confirmed</h3>
         <p className="muted mt-3">
-          {a?.title} Ãƒâ€šÃ‚Â· Reference NXR-ASG-{id === "arduino" ? "1042" : "1043"}
+          {a?.title} - Reference NXR-ASG-{id === "arduino" ? "1042" : "1043"}
         </p>
         <p className="muted">Status: Awaiting instructor grading</p>
         <Link className="btn mt-7" to="/student/assignments">

@@ -28,11 +28,11 @@ export default function Assignments({ submissions, setSubmissions }) {
               <div>
                 <h4 className="font-bold">{a.title}</h4>
                 <p className="muted">
-                  {a.course} Ãƒâ€šÃ‚Â· Due {a.due}
+                  {a.course} - Due {a.due}
                 </p>
                 <p className="mt-1 text-xs font-semibold text-[#4b63b1]">
                   {submissions[a.id]
-                    ? "ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Submitted Ãƒâ€šÃ‚Â· Awaiting grading"
+                    ? "ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Submitted - Awaiting grading"
                     : "In progress"}
                 </p>
               </div>

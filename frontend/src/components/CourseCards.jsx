@@ -28,7 +28,7 @@ export default function CourseCards({ guest = false, query = "" }) {
             <h3 className="text-lg font-bold">{course.name}</h3>
             <p className="muted mt-2 flex-1">{course.description}</p>
             <p className="mb-4 mt-4 text-xs font-medium text-[#667eb1]">
-              Ã¢â€“Â£ {course.modules} modulesÃ£â‚¬â‚¬Ã‚Â·Ã£â‚¬â‚¬{course.level}Ã£â‚¬â‚¬Ã‚Â·Ã£â‚¬â‚¬Ã¢Ëœâ€¦ {course.rating}
+              Ã¢â€“Â£ {course.modules} modulesÃ£â‚¬â‚¬.Ã£â‚¬â‚¬{course.level}Ã£â‚¬â‚¬.Ã£â‚¬â‚¬Ã¢Ëœâ€¦ {course.rating}
             </p>
             {guest ? (
               <Link to={`/register?course=${course.id}`} className="btn w-full">

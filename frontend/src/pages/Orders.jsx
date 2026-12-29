@@ -1,35 +1,84 @@
 import React, { useState, useEffect } from "react";
-import { Link, Navigate, useNavigate, useParams, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import * as Icons from "lucide-react";
-import { useLeaderboardCourses, useCourseLeaderboard, submitDemoResult } from "../leaderboardApi.js";
 import { Card, Notice, Section } from "../components/ui.jsx";
-import CourseCards from "../components/CourseCards.jsx";
-import { COURSES } from "../data/courses.js";
-import { ASSIGNMENTS, QUIZ, DEFAULT_CODES, VIDEOS, INITIAL_ORDERS } from "../data/appData.js";
-const { ArrowRight, AlertTriangle, Bell, BookOpen, Brain, CalendarDays, Camera, CameraOff, CheckCircle, CheckCircle2, ChevronRight, ClipboardList, Code2, Download, ExternalLink, FileText, Filter, GraduationCap, Hand, Home, LogIn, LogOut, MapPin, Menu, Mic, MicOff, Monitor, Package, Play, PlayCircle, Plus, RotateCcw, Search, Send, Shapes, ShoppingBag, ShoppingCart, ShieldCheck, Sparkles, Star, Trash2, Trophy, Upload, User, UserPlus, Video, X, Clock } = Icons;
+import {
+  getAllOrdersForShop,
+  getAllKits,
+  updateOrderFulfillmentStatus,
+} from "../courseHardwareApi.js";
+
+const { Search } = Icons;
 const money = (n) => "LKR " + Number(n).toLocaleString("en-LK");
 
+const STAGES = [
+  "PENDING_PAYMENT",
+  "CONFIRMED",
+  "PACKED",
+  "DISPATCHED",
+  "IN_TRANSIT",
+  "DELIVERED",
+];
 
-export default function Orders({ orders }) {
-  const q = new URLSearchParams(useLocation().search).get("new"),
-    [search, setSearch] = useState(q || "");
+export default function Orders() {
+  const q = new URLSearchParams(useLocation().search).get("new");
+  const [search, setSearch] = useState(q || "");
+  const [orders, setOrders] = useState([]);
+  const [kitsMap, setKitsMap] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [statusMsg, setStatusMsg] = useState("");
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const [orderList, kitList] = await Promise.all([
+        getAllOrdersForShop().catch(() => []),
+        getAllKits().catch(() => []),
+      ]);
+      setOrders(orderList || []);
+      const map = {};
+      (kitList || []).forEach((k) => {
+        map[k.id] = k.name;
+      });
+      setKitsMap(map);
+    } catch (err) {
+      console.error("Orders fetch error:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleStatusChange = async (trackingId, newStatus) => {
+    try {
+      const updated = await updateOrderFulfillmentStatus(trackingId, {
+        newStatus,
+        fulfillmentHandler: "LiveZen Hardware Shop",
+        remarks: `Updated by LiveZen Hardware Shop to ${newStatus}`,
+      });
+      setOrders((prev) =>
+        prev.map((o) => (o.trackingId === trackingId ? updated : o)),
+      );
+      setStatusMsg(`Order ${trackingId} updated to ${newStatus}`);
+    } catch (err) {
+      setStatusMsg("Status update failed: " + err.message);
+    }
+  };
+
   const match = orders.filter((o) =>
-    o.id.toLowerCase().includes(search.toLowerCase()),
+    (o.trackingId || "").toLowerCase().includes(search.toLowerCase()),
   );
-  const stages = [
-    "Placed",
-    "Payment confirmed",
-    "Vendor assigned",
-    "Packed",
-    "Dispatched",
-    "In transit",
-    "Delivered",
-  ];
+
   return (
     <Section
       title="Track hardware orders"
-      subtitle="Search by tracking ID and view current demo delivery status"
+      subtitle="Search by tracking ID and view LiveZen Hardware Shop fulfillment status"
     >
+      {statusMsg && <Notice>{statusMsg}</Notice>}
+
       <Card>
         <div className="flex items-center gap-2">
           <Search className="text-[#637aba]" />
@@ -41,39 +90,74 @@ export default function Orders({ orders }) {
           />
         </div>
       </Card>
-      {match.map((o) => (
-        <Card key={o.id}>
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 className="panel-title">{o.id}</h3>
-              <p className="muted mt-2">
-                {o.kit} Ãƒâ€šÃ‚Â· {money(o.amount)}
-              </p>
-            </div>
-            <span className="tag">{o.status}</span>
-          </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {stages.map((s, i) => (
-              <div
-                key={s}
-                className={
-                  "rounded-xl p-4 text-sm " +
-                  (i <= stages.indexOf(o.status) || i === 0
-                    ? "bg-[#e3f7ed] text-emerald-700"
-                    : "bg-[#f2f6ff] text-[#7a8dac]")
-                }
-              >
-                {i <= stages.indexOf(o.status) || i === 0 ? "ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“" : "ÃƒÂ¢Ã¢â‚¬â€Ã¢â‚¬Â¹"} {s}
+
+      {loading ? (
+        <p className="muted py-6">Loading orders from database...</p>
+      ) : (
+        match.map((o) => {
+          const currentIdx = STAGES.indexOf(o.orderStatus);
+          return (
+            <Card key={o.id || o.trackingId}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="panel-title">{o.trackingId}</h3>
+                  <p className="muted mt-2">
+                    {kitsMap[o.kitId] || `Kit #${o.kitId}`} · Qty: {o.quantity} -{" "}
+                    {money(o.totalAmount)}
+                  </p>
+                  <p className="mt-1 text-xs text-[#64748b]">
+                    Payment: {o.paymentMethod} ({o.paymentStatus}) · Handler:{" "}
+                    {o.fulfillmentHandler || "LiveZen Hardware Shop"}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="tag">{o.orderStatus}</span>
+                  <select
+                    className="field !w-auto !py-1.5 text-xs"
+                    value={o.orderStatus}
+                    onChange={(e) =>
+                      handleStatusChange(o.trackingId, e.target.value)
+                    }
+                  >
+                    {STAGES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-            ))}
-          </div>
-          <Notice>
-            Fulfillment status is sample data; there is no live courier API.
-          </Notice>
-        </Card>
-      ))}
-      {!match.length && (
-        <p className="muted">No matching tracking IDs in this demo.</p>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {STAGES.map((s, i) => {
+                  const done = currentIdx >= 0 && i <= currentIdx;
+                  return (
+                    <div
+                      key={s}
+                      className={
+                        "rounded-xl p-4 text-sm " +
+                        (done
+                          ? "bg-[#e3f7ed] text-emerald-700"
+                          : "bg-[#f2f6ff] text-[#7a8dac]")
+                      }
+                    >
+                      {done ? "✓" : "○"} {s.replace("_", " ")}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <Notice>
+                Orders are persisted in PostgreSQL and fulfilled by LiveZen Hardware Shop.
+              </Notice>
+            </Card>
+          );
+        })
+      )}
+
+      {!loading && !match.length && (
+        <p className="muted py-4">No matching hardware orders found.</p>
       )}
     </Section>
   );

@@ -21,15 +21,15 @@ export default function Live() {
     [cam, setCam] = useState(false);
   return (
     <Section
-      title="LIVE Ãƒâ€šÃ‚Â· Robotics Lab"
-      subtitle="WebRTC-style classroom layout Ãƒâ€šÃ‚Â· 24 participants Ãƒâ€šÃ‚Â· Demo"
+      title="LIVE - Robotics Lab"
+      subtitle="WebRTC-style classroom layout - 24 participants - Demo"
     >
       <div className="grid gap-5 xl:grid-cols-[2fr_1fr]">
         <Card>
           <h3 className="panel-title">Ms. Nethmi is presenting</h3>
           <div className="relative mt-5 grid min-h-[350px] place-items-center overflow-hidden rounded-2xl bg-[#17243f] text-white">
             <span className="absolute left-5 top-5 rounded-lg bg-[#3a4f78] px-4 py-2 text-xs font-bold">
-              ÃƒÂ¢Ã¢â‚¬â€Ã‚Â LIVE Ãƒâ€šÃ‚Â· 24 participants
+              ÃƒÂ¢Ã¢â‚¬â€Ã‚Â LIVE - 24 participants
             </span>
             <div className="text-center">
               <Monitor size={69} className="mx-auto mb-4 text-[#c8d7ff]" />

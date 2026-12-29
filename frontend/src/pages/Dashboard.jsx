@@ -13,7 +13,7 @@ const money = (n) => "LKR " + Number(n).toLocaleString("en-LK");
 export default function Dashboard({ user, orders }) {
   return (
     <Section
-      title={`Welcome back, ${user?.name?.split(" ")[0] || "Alex"}! ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ¢â‚¬Â¹`}
+      title={`Welcome back, ${user?.name?.split(" ")[0] || "Alex"}! 👋`}
       subtitle="Ready to build something incredible today?"
     >
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -21,7 +21,7 @@ export default function Dashboard({ user, orders }) {
           [
             BookOpen,
             "My learning",
-            "4 courses Ãƒâ€šÃ‚Â· Robotics 100%",
+            "4 courses - Robotics 100%",
             "/student/learning",
           ],
           [
@@ -33,7 +33,7 @@ export default function Dashboard({ user, orders }) {
           [
             Video,
             "Next live class",
-            "Robotics Lab Ãƒâ€šÃ‚Â· 4:00 PM",
+            "Robotics Lab - 4:00 PM",
             "/student/live",
           ],
           [
@@ -71,7 +71,7 @@ export default function Dashboard({ user, orders }) {
         <Card>
           <h3 className="panel-title">Upcoming learning</h3>
           <p className="muted mt-3">
-            Arduino Sensors Ãƒâ€šÃ‚Â· Live Classroom Ãƒâ€šÃ‚Â· Friday 4:00 PM
+            Arduino Sensors - Live Classroom - Friday 4:00 PM
           </p>
           <Link className="btn mt-5" to="/student/live">
             Join class
@@ -80,7 +80,7 @@ export default function Dashboard({ user, orders }) {
         <Card>
           <h3 className="panel-title">Hardware order</h3>
           <p className="muted mt-3">
-            {orders[0]?.id || "No orders"} Ãƒâ€šÃ‚Â·{" "}
+            {orders[0]?.id || "No orders"} -{" "}
             {orders[0]?.status || "Not ordered"}
           </p>
           <Link className="btn-light mt-5" to="/student/orders">

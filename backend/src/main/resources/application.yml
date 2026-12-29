@@ -12,3 +12,8 @@ spring:
       mode: never
 server:
   port: 8080
+payhere:
+  merchant:
+    id: ${PAYHERE_MERCHANT_ID:}
+    secret: ${PAYHERE_MERCHANT_SECRET:}
+  currency: LKR
