@@ -1,4 +1,7 @@
 
+
+
+import ManageInstructors from './pages/ManageInstructors.jsx';
 import PasswordRecovery from './pages/PasswordRecovery.jsx';
 import UserProfile from './pages/UserProfile.jsx';
 import InstructorApprovals from "./pages/InstructorApprovals.jsx";
@@ -56,6 +59,7 @@ import { authPost } from "./app/authApi.js";
    Learning,
    Assignments,
    AssignmentDetail,
+   ManageInstructors,
    Submitted,
    Quiz,
    Recommendations,

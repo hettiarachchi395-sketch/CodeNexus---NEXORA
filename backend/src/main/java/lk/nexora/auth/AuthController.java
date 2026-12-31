@@ -31,8 +31,7 @@ public class AuthController {
                 .body(Map.of(
                         "id", accountId,
                         "message", "Parent account created successfully",
-                        "role", "PARENT",
-                        "childLinkStatus", "PENDING"
+                        "role", "PARENT"
                 ));
     }
 
@@ -48,39 +47,7 @@ public class AuthController {
                 .body(Map.of(
                         "id", accountId,
                         "message", "Student account created successfully",
-                        "role", "STUDENT",
-                        "parentLinkStatus", "PENDING"
+                        "role", "STUDENT"
                 ));
     }
-    @PostMapping("/register/admin")
-public ResponseEntity<?> registerAdmin(
-        @Valid @RequestBody AdminRegistrationRequest request) {
-
-    Long accountId =
-            registrationService.registerAdmin(request);
-
-    return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(Map.of(
-                    "id", accountId,
-                    "message", "Admin account created successfully",
-                    "role", "ADMIN"
-            ));
-}
-@PostMapping("/register/instructor")
-public ResponseEntity<?> registerInstructor(
-        @Valid @RequestBody InstructorRegistrationRequest request) {
-
-    Long accountId =
-            registrationService.registerInstructor(request);
-
-    return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(Map.of(
-                    "id", accountId,
-                    "message", "Instructor application submitted successfully",
-                    "role", "INSTRUCTOR",
-                    "status", "PENDING"
-            ));
-}
 }

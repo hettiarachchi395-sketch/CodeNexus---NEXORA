@@ -2,7 +2,6 @@ package lk.nexora.auth;
 
 import java.util.List;
 
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,16 +21,5 @@ public class InstructorApprovalController {
             getPendingApplications() {
 
         return approvalService.getPendingApplications();
-    }
-
-    @PostMapping("/{id}/approve")
-    public InstructorApprovalService.ApplicationInfo approve(
-            @PathVariable("id") Long id,
-            Authentication authentication) {
-
-        return approvalService.approve(
-                id,
-                authentication.getName()
-        );
     }
 }

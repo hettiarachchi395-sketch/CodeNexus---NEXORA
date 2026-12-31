@@ -88,7 +88,7 @@ UserAccountRepository userRepository) throws Exception {
         "/api/auth/login",
         "/api/auth/register/parent",
         "/api/auth/register/student",
-        "/api/auth/register/admin",
+
         "/api/auth/register/instructor",
 "/api/auth/recovery/password/request",
 "/api/auth/recovery/password/reset").permitAll()

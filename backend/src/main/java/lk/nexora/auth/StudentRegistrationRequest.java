@@ -19,7 +19,7 @@ public record StudentRegistrationRequest(
     String password,
 
     @NotBlank
-    @Size(max = 100)
-    String parentName
+    @Size(max = 32)
+    String parentNic
 
 ) {}

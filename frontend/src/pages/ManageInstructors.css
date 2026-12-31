@@ -1,0 +1,55 @@
+.manage-instructors .register-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.manage-instructors .register-card {
+  padding: 30px;
+}
+
+.issued-id-box {
+  background: #eef2ff;
+  border: 1px solid #5263eb;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+
+.issued-id-box input {
+  font-family: monospace;
+  font-weight: 600;
+}
+
+.instructor-record {
+  padding: 18px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.instructor-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-unactivated {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-expired {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+@media (max-width: 1000px) {
+  .manage-instructors .register-layout {
+    grid-template-columns: 1fr;
+  }
+}

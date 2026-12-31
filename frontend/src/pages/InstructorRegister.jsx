@@ -1,46 +1,43 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { authPost } from '../app/authApi.js';
-import './ParentRegister.css';
 import PasswordField from '../components/PasswordField.jsx';
+import './ParentRegister.css';
 
 function InstructorRegister() {
-
-  const navigate = useNavigate();
-const [confirmPassword, setConfirmPassword] = useState('');
-  const [formData, setFormData] = useState({
-    fullName: '',
-    username: '',
-    password: '',
-    specialization: ''
-  });
-
+  const [registrationId, setRegistrationId] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (loading || success) return;
+
     setError('');
-    setSuccess('');
-    if (formData.password !== confirmPassword) {
-  setError('Passwords do not match.');
-  return;
-}
+
+    const normalizedId = registrationId.trim().toUpperCase();
+
+    if (!/^INS-[A-HJ-NP-Z2-9]{20}$/.test(normalizedId)) {
+      setError('Enter a valid company-issued Instructor ID.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
 
     if (
-      [...formData.password].length < 15 ||
-      new TextEncoder().encode(formData.password).length > 72
+      [...password].length < 15 ||
+      new TextEncoder().encode(password).length > 72
     ) {
-      setError('Password must contain at least 15 characters and no more than 72 UTF-8 bytes.');
+      setError(
+        'Password must contain at least 15 characters and no more than 72 UTF-8 bytes.'
+      );
       return;
     }
 
@@ -49,29 +46,29 @@ const [confirmPassword, setConfirmPassword] = useState('');
     try {
       const response = await authPost(
         '/api/auth/register/instructor',
-        formData
+        {
+          registrationId: normalizedId,
+          password
+        }
       );
 
       if (response.ok) {
         setSuccess(
-          'Instructor application submitted successfully! Please wait for Admin approval before signing in.'
+          'Instructor account activated successfully! You can now sign in using your Instructor ID.'
         );
 
-        setFormData({
-          fullName: '',
-          username: '',
-          password: '',
-          specialization: ''
-        });
+        setRegistrationId('');
+        setPassword('');
+        setConfirmPassword('');
 
-      } else if (response.status === 409) {
-        setError('Unable to create account. Username may already exist.');
-
-      } else if (response.status === 400) {
-        setError('Invalid registration details.');
+      } else if (response.status === 400 ||
+                 response.status === 409) {
+        setError(
+          'Invalid, expired, or already used Instructor ID.'
+        );
 
       } else {
-        setError('Registration failed. Please try again.');
+        setError('Account activation failed. Please try again.');
       }
 
     } catch (error) {
@@ -79,21 +76,6 @@ const [confirmPassword, setConfirmPassword] = useState('');
 
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      const response = await authPost('/api/auth/logout', {});
-
-      if (response.ok) {
-        navigate('/');
-      } else {
-        setError('Unable to log out.');
-      }
-
-    } catch (error) {
-      setError('Unable to connect to the server.');
     }
   };
 
@@ -109,56 +91,41 @@ const [confirmPassword, setConfirmPassword] = useState('');
 
         <p className="sidebar-label">ACCOUNT ACCESS</p>
 
-        <button
-          className="logout-button"
-          type="button"
-          onClick={handleLogout}
-        >
-          &#8618; Logout
-        </button>
+        <Link className="logout-button" to="/login">
+          Back to Sign in
+        </Link>
 
       </aside>
 
       <main className="register-content">
 
         <header className="register-header">
-          <h1>Instructor Register</h1>
-          <p>Create your secure instructor account</p>
+          <h1>Instructor Registration</h1>
+          <p>Activate your company-authorized instructor account</p>
         </header>
 
         <div className="register-layout">
 
           <section className="register-card">
 
-            <h2>Complete registration</h2>
+            <h2>Activate your account</h2>
 
             <form onSubmit={handleSubmit}>
 
-              <label htmlFor="fullName">Full name</label>
+              <label htmlFor="registrationId">
+                Company-issued Instructor ID
+              </label>
 
               <input
-                id="fullName"
-                name="fullName"
+                id="registrationId"
                 type="text"
-                placeholder="Enter your name"
-                value={formData.fullName}
-                onChange={handleChange}
-                maxLength={100}
-                required
-              />
-
-              <label htmlFor="username">Username</label>
-
-              <input
-                id="username"
-                name="username"
-                type="text"
-                placeholder="Choose username"
-                value={formData.username}
-                onChange={handleChange}
+                placeholder="Enter your Instructor ID"
+                value={registrationId}
+                onChange={(e) => setRegistrationId(e.target.value)}
                 autoComplete="username"
-                minLength={3}
-                maxLength={50}
+                spellCheck={false}
+                maxLength={24}
+                disabled={loading || Boolean(success)}
                 required
               />
 
@@ -167,63 +134,50 @@ const [confirmPassword, setConfirmPassword] = useState('');
               <PasswordField
                 id="password"
                 name="password"
-
                 placeholder="Create password (15+ characters)"
-                value={formData.password}
-                onChange={handleChange}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
                 minLength={15}
+                disabled={loading || Boolean(success)}
                 required
               />
+
               <label htmlFor="confirmPassword">
-  Retype your password
-</label>
-
-<PasswordField
-  id="confirmPassword"
-  value={confirmPassword}
-  onChange={(e) => setConfirmPassword(e.target.value)}
-  placeholder="Confirm password"
-  autoComplete="new-password"
-  required
-/>
-
-{confirmPassword && (
-  <p style={{
-    fontSize: '12px',
-    color: formData.password === confirmPassword
-      ? '#169b76'
-      : '#bc3156'
-  }}>
-    {formData.password === confirmPassword
-      ? 'Passwords match'
-      : 'Passwords do not match'}
-  </p>
-)}
-
-              <label htmlFor="specialization">
-                Teaching specialization
+                Retype your password
               </label>
 
-              <input
-                id="specialization"
-                name="specialization"
-                type="text"
-                placeholder="Robotics / Programming"
-                value={formData.specialization}
-                onChange={handleChange}
-                maxLength={150}
+              <PasswordField
+                id="confirmPassword"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm password"
+                autoComplete="new-password"
+                disabled={loading || Boolean(success)}
                 required
               />
 
+              {confirmPassword && (
+                <p style={{
+                  fontSize: '12px',
+                  color: password === confirmPassword
+                    ? '#169b76'
+                    : '#bc3156'
+                }}>
+                  {password === confirmPassword
+                    ? '✓ Passwords match'
+                    : 'Passwords do not match'}
+                </p>
+              )}
+
               {error && (
-                <p role="alert" style={{ color: 'red' }}>
+                <p role="alert" style={{ color: '#bc3156' }}>
                   {error}
                 </p>
               )}
 
               {success && (
-                <p role="status" style={{ color: 'green' }}>
+                <p role="status" style={{ color: '#169b76' }}>
                   {success}
                 </p>
               )}
@@ -236,11 +190,13 @@ const [confirmPassword, setConfirmPassword] = useState('');
               <button
                 className="create-button"
                 type="submit"
-                disabled={loading}
+                disabled={loading || Boolean(success)}
               >
                 {loading
-                  ? 'Submitting application...'
-                  : 'Create Instructor account \u2192'}
+                  ? 'Activating account...'
+                  : success
+                    ? 'Account activated ✓'
+                    : 'Activate Instructor Account →'}
               </button>
 
             </form>
@@ -248,15 +204,20 @@ const [confirmPassword, setConfirmPassword] = useState('');
           </section>
 
           <section className="parent-info-card">
-            <h2>Instructor portal</h2>
+
+            <h2>Instructor Portal</h2>
 
             <p>
-              Teaching, grading, and learner analytics
+              Use the unique Instructor ID issued by your
+              organization to activate your account.
+              Your name and teaching subject are already
+              registered in the system.
             </p>
 
             <span className="portal-note">
-              Administrator approval required
+              Company-authorized access only
             </span>
+
           </section>
 
         </div>
